@@ -1,1 +1,2046 @@
-<!DOCTYPE html><html><head><title>POLIS.AI</title></head><body><h1>POLIS.AI</h1><p>AI Legal Document Analyzer</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2b303b">
+    <title>POLIS.AI | Policy Governance</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #748096;
+            --line: #e7eaf0;
+            --surface: #ffffff;
+            --canvas: #faf6f0;
+            --nav: #2b303b;
+            --nav-muted: #9aa5b5;
+            --blue: #4169e1;
+            --blue-secondary: #2d9be4;
+            --blue-soft: #edf1ff;
+            --green: #477a00;
+            --green-soft: #eff8df;
+            --success: #79cf00;
+            --amber: #936200;
+            --amber-soft: #fff4d4;
+            --warning: #ffc322;
+            --red: #c52e52;
+            --red-soft: #ffedf1;
+            --danger: #ff4d7d;
+            --info: #06a9c8;
+            --dark: #2b303b;
+            --light: #f1f1f1;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+        }
+
+        * { box-sizing: border-box; }
+        body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--canvas); color: var(--ink); }
+        #login-screen { display: grid; min-height: 100vh; place-items: center; padding: 20px; background: radial-gradient(circle at 15% 10%, #fff 0, transparent 40%), var(--canvas); }
+        #login-screen[hidden], .app-shell[hidden], [hidden] { display: none !important; }
+        .login-card { width: min(390px, 100%); padding: 30px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 15px 50px rgba(43,48,59,.08); }
+        .login-card .brand { margin-bottom: 25px; padding: 0; color: var(--ink); }
+        .login-card h1 { font-size: 23px; }
+        .login-card p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+        .login-card label { display: block; margin: 15px 0 6px; color: #536078; font-size: 10px; font-weight: 650; }
+        .login-card input { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; }
+        .login-card button { width: 100%; margin-top: 18px; }
+        .login-status { min-height: 18px; margin: 10px 0 0 !important; color: var(--red) !important; }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid #aebcff;
+            outline-offset: 2px;
+        }
+        .app-shell { display: flex; min-height: 100vh; }
+        .sidebar {
+            display: flex;
+            width: 248px;
+            flex: 0 0 248px;
+            flex-direction: column;
+            padding: 24px 16px 18px;
+            background: var(--nav);
+            color: white;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; color: inherit; text-decoration: none; }
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 11px;
+            background: #6179f3;
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -.08em;
+        }
+        .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.04em; }
+        .brand-name span { color: #94a5ff; }
+        .workspace-switcher {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 26px 4px 23px;
+            padding: 11px 12px;
+            border: 1px solid #30394a;
+            border-radius: 10px;
+            color: #dce1ea;
+            font-size: 12px;
+        }
+        .workspace-switcher small { display: block; margin-bottom: 3px; color: var(--nav-muted); font-size: 10px; }
+        .nav-label { margin: 0 10px 9px; color: #7f8a9b; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .workspace-tabs { display: grid; gap: 5px; }
+        .workspace-tab {
+            display: flex;
+            width: 100%;
+            min-height: 42px;
+            align-items: center;
+            gap: 12px;
+            padding: 0 11px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--nav-muted);
+            text-align: left;
+            font-size: 12px;
+            font-weight: 550;
+            transition: background .16s ease, color .16s ease;
+        }
+        .workspace-tab:hover { background: #1d2738; color: white; }
+        .workspace-tab[aria-selected="true"] { background: #28334a; color: white; }
+        .nav-icon { display: inline-grid; width: 19px; place-items: center; color: #aab4c4; font-size: 15px; }
+        .workspace-tab[aria-selected="true"] .nav-icon { color: #aebaff; }
+        .nav-count { margin-left: auto; padding: 2px 7px; border-radius: 20px; background: #39445a; color: #d5dbea; font-size: 10px; }
+        .sidebar-bottom { display: grid; gap: 5px; margin-top: auto; }
+        .sidebar-bottom .workspace-tab { min-height: 37px; font-size: 11px; }
+        .upload-cta { margin-top: 15px; background: var(--blue); color: white; font-weight: 650; }
+        .upload-cta:hover { background: #5876f1; }
+        .app-main { min-width: 0; flex: 1; }
+        .context-bar {
+            position: sticky;
+            z-index: 3;
+            top: 0;
+            display: flex;
+            min-height: 66px;
+            align-items: center;
+            gap: 16px;
+            padding: 0 34px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255,255,255,.94);
+            backdrop-filter: blur(12px);
+        }
+        .global-search { position: relative; width: min(460px, 48vw); }
+        .global-search input {
+            width: 100%;
+            height: 37px;
+            padding: 0 62px 0 36px;
+            border: 1px solid #e8ebf1;
+            border-radius: 8px;
+            background: #f8f9fb;
+            color: var(--ink);
+            font-size: 12px;
+        }
+        .search-icon { position: absolute; top: 9px; left: 12px; color: #929bad; font-size: 15px; }
+        .shortcut { position: absolute; top: 9px; right: 10px; color: #929bad; font-size: 10px; }
+        .search-results { position: absolute; z-index: 6; top: 43px; right: 0; left: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: white; box-shadow: 0 12px 30px rgba(25,35,56,.12); }
+        .search-result { display: block; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid #f0f1f5; background: white; color: #344158; text-align: left; font-size: 10px; }
+        .search-result:hover { background: #f7f8ff; }
+        .search-result small { display: block; margin-top: 4px; color: var(--muted); }
+        .context-spacer { flex: 1; }
+        .role-badge { padding: 7px 10px; border: 1px solid #e7eaf0; border-radius: 7px; color: #525f75; font-size: 10px; white-space: nowrap; }
+        .role-badge strong { color: #303e59; }
+        .icon-button, .avatar {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: white;
+            color: #667187;
+            font-size: 15px;
+        }
+        .notification-wrap { position: relative; }
+        .notification-dot { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border: 1px solid white; border-radius: 50%; background: #e55b68; }
+        .avatar { border: 0; border-radius: 50%; background: #e8eaff; color: #4a56a9; font-size: 11px; font-weight: 750; }
+        .content { width: min(1440px, 100%); margin: 0 auto; padding: 31px 34px 48px; }
+        .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
+        .eyebrow { margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        h1 { margin: 0; color: #192338; font-size: clamp(22px, 2.4vw, 29px); font-weight: 680; letter-spacing: -.045em; }
+        .page-description { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+        .button {
+            display: inline-flex;
+            min-height: 36px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 13px;
+            border: 1px solid #e1e5ed;
+            border-radius: 7px;
+            background: white;
+            color: #48556b;
+            font-size: 11px;
+            font-weight: 620;
+            white-space: nowrap;
+        }
+        .button:hover { background: #f8f9fc; }
+        .button-primary { border-color: var(--blue); background: var(--blue); color: white; }
+        .button-primary:hover { border-color: #3859da; background: #3859da; }
+        .button-small { min-height: 29px; padding: 0 9px; font-size: 10px; }
+        .button-link { min-height: auto; padding: 0; border: 0; background: transparent; color: var(--blue); font-size: 10px; }
+        .button-danger { border-color: #f5d6dd; background: var(--red-soft); color: var(--red); }
+        .inline-notice { margin: 8px 0; color: var(--muted); font-size: 10px; }
+        .empty-state { padding: 22px 14px; color: var(--muted); text-align: center; font-size: 10px; }
+        .button:disabled, button:disabled { cursor: not-allowed; opacity: .56; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 2px 8px rgba(27,39,65,.025); }
+        .kpi-card { min-height: 125px; padding: 17px 18px; }
+        .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 550; }
+        .kpi-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-size: 14px; }
+        .kpi-value { margin: 12px 0 3px; color: #202b40; font-size: 26px; font-weight: 700; letter-spacing: -.05em; }
+        .kpi-note { color: var(--muted); font-size: 10px; }
+        .positive { color: var(--green); }
+        .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .95fr); gap: 16px; }
+        .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 18px 13px; }
+        .card-heading h2 { margin: 0; font-size: 12px; font-weight: 680; }
+        .card-heading p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+        .drift-list { padding: 0 18px 5px; }
+        .drift-row { display: grid; grid-template-columns: 31px minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 13px 0; border-top: 1px solid #f0f1f5; }
+        .row-symbol { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 8px; background: #f1f3ff; color: #6371d6; font-size: 12px; font-weight: 700; }
+        .row-title { margin: 0; color: #2e394e; font-size: 11px; font-weight: 650; }
+        .row-meta { margin: 5px 0 0; color: var(--muted); font-size: 9px; }
+        .severity, .tag, .status {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 4px 7px;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+        .severity.high { background: var(--red-soft); color: var(--red); }
+        .severity.medium { background: var(--amber-soft); color: var(--amber); }
+        .severity.low { background: var(--green-soft); color: var(--green); }
+        .tag.public { background: #e8f6ee; color: #26724e; }
+        .tag.private { background: #fff1dc; color: #95600e; }
+        .tag.confidential { background: #fdecef; color: #b44351; }
+        .tag.admin { background: #eeeaff; color: #6452a7; }
+        .status.active { background: var(--green-soft); color: var(--green); }
+        .status.review { background: var(--amber-soft); color: var(--amber); }
+        .status.draft { background: #eff1f5; color: #626d80; }
+        .queue-list { padding: 0 18px 8px; }
+        .queue-row { display: flex; align-items: center; gap: 10px; padding: 13px 0; border-top: 1px solid #f0f1f5; }
+        .date-box { display: grid; width: 34px; min-width: 34px; height: 38px; place-content: center; border: 1px solid var(--line); border-radius: 7px; color: #536078; text-align: center; font-size: 8px; }
+        .date-box strong { color: #263249; font-size: 13px; }
+        .queue-info { min-width: 0; flex: 1; }
+        .queue-info .row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .owner-dot { display: grid; width: 25px; height: 25px; flex: 0 0 25px; place-items: center; border-radius: 50%; background: #eef0ff; color: #5662aa; font-size: 8px; font-weight: 700; }
+        .chart-card { margin-top: 16px; padding-bottom: 16px; }
+        .chart-bars { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 18px; height: 135px; padding: 4px 23px 0; border-bottom: 1px solid var(--line); }
+        .chart-group { display: flex; height: 100%; align-items: end; justify-content: center; gap: 5px; }
+        .bar { width: min(22px, 24%); min-height: 7px; border-radius: 4px 4px 0 0; background: #7084f1; }
+        .bar.secondary { background: #dfe4ff; }
+        .chart-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 8px 23px 0; color: var(--muted); text-align: center; font-size: 9px; }
+        .tab-panel[hidden] { display: none; }
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 14px; padding: 12px; }
+        .toolbar input, .toolbar select, .field input, .field select, .field textarea, .chat-input input {
+            min-height: 35px;
+            padding: 0 10px;
+            border: 1px solid #e4e7ed;
+            border-radius: 7px;
+            background: white;
+            color: #3c485d;
+            font-size: 10px;
+        }
+        .toolbar input { min-width: 190px; flex: 1; }
+        .toolbar select { min-width: 130px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 11px 13px; border-bottom: 1px solid var(--line); background: #fafbfc; color: #7a8495; font-size: 9px; font-weight: 650; white-space: nowrap; }
+        td { padding: 13px; border-bottom: 1px solid #f0f1f5; color: #4d596e; font-size: 10px; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .policy-name { color: #29364b; font-size: 10px; font-weight: 650; }
+        .policy-id { display: block; margin-top: 4px; color: #929bad; font-size: 9px; }
+        .table-action { border: 0; background: transparent; color: var(--blue); font-size: 10px; font-weight: 650; }
+        .table-footer { display: flex; justify-content: space-between; padding: 12px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+        .two-column { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, .75fr); gap: 15px; }
+        .compare-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 14px; }
+        .compare-controls select { min-height: 33px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: white; color: #4d596e; font-size: 10px; }
+        .compare-controls .context-spacer { min-width: 12px; }
+        .diff-pane { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+        .diff-column { min-width: 0; padding: 14px; }
+        .diff-column + .diff-column { border-left: 1px solid var(--line); }
+        .diff-label { margin: 0 0 12px; color: var(--muted); font-size: 9px; font-weight: 700; text-transform: uppercase; }
+        .clause { margin-bottom: 10px; padding: 11px; border: 1px solid #edf0f4; border-radius: 7px; color: #536075; font-size: 10px; line-height: 1.7; }
+        .clause.changed { border-color: #f1d89e; background: #fffaf0; }
+        .clause del { color: #b44754; text-decoration: line-through; }
+        .clause ins { border-radius: 3px; background: #e3f5e9; color: #18764f; text-decoration: none; }
+        .side-card { padding: 16px; }
+        .side-card h2 { margin: 0 0 10px; font-size: 12px; }
+        .side-card p { color: #6d788c; font-size: 10px; line-height: 1.65; }
+        .conflict-box { margin-top: 10px; padding: 11px; border: 1px solid #f1dfb8; border-radius: 7px; background: #fffbf2; color: #825b17; font-size: 10px; line-height: 1.6; }
+        .audit-summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+        .summary-tile { padding: 14px; }
+        .summary-tile small { color: var(--muted); font-size: 9px; }
+        .summary-tile strong { display: block; margin-top: 7px; font-size: 20px; }
+        .summary-tile .good { color: var(--green); }
+        .summary-tile .warn { color: var(--amber); }
+        .summary-tile .bad { color: var(--red); }
+        .studio-grid { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(300px, 1.3fr) minmax(200px, .75fr); gap: 13px; align-items: start; }
+        .studio-panel { padding: 15px; }
+        .studio-panel h2 { margin: 0 0 14px; font-size: 12px; }
+        .field { display: grid; gap: 6px; margin-bottom: 12px; }
+        .field label { color: #69758a; font-size: 9px; font-weight: 650; }
+        .field small { color: var(--muted); font-size: 9px; }
+        .field input, .field select, .field textarea { width: 100%; }
+        .field textarea { min-height: 87px; padding-top: 9px; resize: vertical; line-height: 1.6; }
+        .editor { min-height: 355px; padding: 18px; border: 1px solid #e8ebf0; border-radius: 8px; background: #fff; color: #4c586c; font-family: Georgia, serif; font-size: 12px; line-height: 1.8; }
+        .editor h3 { margin: 0 0 9px; color: #29354a; font-family: inherit; font-size: 14px; }
+        .editor p { margin: 0 0 15px; }
+        .checklist { display: grid; gap: 11px; margin: 13px 0 18px; padding: 0; list-style: none; }
+        .checklist li { display: flex; gap: 8px; color: #59667a; font-size: 10px; line-height: 1.5; }
+        .check { color: var(--green); font-weight: 800; }
+        .pending { color: var(--amber); font-weight: 800; }
+        .studio-actions { display: grid; gap: 7px; }
+        .studio-actions .button { width: 100%; }
+        .qa-layout { display: grid; grid-template-columns: 205px minmax(0,1fr) 235px; min-height: 480px; overflow: hidden; }
+        .thread-sidebar, .citation-drawer { padding: 15px; background: #fcfcfd; }
+        .thread-sidebar { border-right: 1px solid var(--line); }
+        .citation-drawer { border-left: 1px solid var(--line); }
+        .thread-sidebar h2, .citation-drawer h2 { margin: 0 0 13px; font-size: 11px; }
+        .thread-item { display: block; width: 100%; margin-top: 5px; padding: 9px; border: 0; border-radius: 6px; background: transparent; color: #667187; text-align: left; font-size: 9px; line-height: 1.45; }
+        .thread-item.selected, .thread-item:hover { background: #eef1ff; color: #4358be; }
+        .chat-area { display: flex; min-width: 0; flex-direction: column; padding: 15px; }
+        .scope-banner { padding: 9px 10px; border: 1px solid #e5e9fa; border-radius: 7px; background: #f5f6ff; color: #56628f; font-size: 9px; line-height: 1.5; }
+        .messages { display: grid; gap: 16px; align-content: start; flex: 1; padding: 18px 0; }
+        .message { max-width: 88%; color: #586479; font-size: 10px; line-height: 1.7; }
+        .message.user { justify-self: end; padding: 10px 12px; border-radius: 10px 10px 2px 10px; background: #eef1ff; color: #47557d; }
+        .message.assistant { justify-self: start; }
+        .message.assistant p { margin: 0 0 8px; }
+        .citation-link { padding: 0; border: 0; background: transparent; color: var(--blue); font-size: inherit; font-weight: 700; }
+        .answer-callout { padding: 9px 10px; border-left: 2px solid #e1ad4a; border-radius: 0 5px 5px 0; background: #fff9ec; color: #795b27; font-size: 9px; }
+        .followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+        .followup { padding: 6px 8px; border: 1px solid #e7eaf0; border-radius: 20px; background: white; color: #637087; font-size: 9px; }
+        .chat-input { display: flex; gap: 7px; }
+        .chat-input input { min-width: 0; flex: 1; }
+        .citation-card { padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: white; }
+        .citation-card strong { display: block; margin-bottom: 6px; color: #334058; font-size: 10px; }
+        .citation-card p { margin: 0; color: #758095; font-size: 9px; line-height: 1.65; }
+        .citation-meta { margin-top: 8px; color: #8992a2; font-size: 8px; line-height: 1.7; }
+        dialog {
+            width: min(620px, calc(100% - 28px));
+            max-height: min(90vh, 760px);
+            padding: 0;
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: white;
+            color: var(--ink);
+            box-shadow: 0 24px 80px rgba(18,28,48,.25);
+        }
+        dialog::backdrop { background: rgba(15,23,42,.48); backdrop-filter: blur(2px); }
+        .dialog-header, .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+        .dialog-header { border-bottom: 1px solid var(--line); }
+        .dialog-header h2 { margin: 0; font-size: 15px; }
+        .dialog-body { padding: 18px 20px; }
+        .drop-zone { padding: 23px; border: 1px dashed #cbd2e0; border-radius: 8px; background: #fafbfe; text-align: center; }
+        .drop-zone p { margin: 0 0 7px; color: #43506a; font-size: 11px; font-weight: 600; }
+        .drop-zone small { color: var(--muted); font-size: 9px; }
+        .upload-file { margin-top: 9px; }
+        .dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 16px; }
+        .step-heading { margin: 18px 0 10px; color: #3a465d; font-size: 10px; font-weight: 700; }
+        .access-options { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px; }
+        .access-option { display: grid; min-height: 54px; align-content: center; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 7px; color: #43506a; font-size: 9px; font-weight: 650; cursor: pointer; }
+        .access-option:has(input:checked) { border-color: #8394f4; background: #f5f6ff; }
+        .access-option input { margin: 0; accent-color: var(--blue); }
+        .permission-preview { margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+        .upload-status { margin: 10px 0 0; color: var(--red); font-size: 10px; }
+        .request-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 10px; }
+        .request-item strong { color: #344158; }
+        .file-queue-item { margin: 4px 0; color: #59667a; font-size: 9px; }
+        .inline-notice.error { color: var(--red); }
+        .inline-notice.success { color: var(--green); }
+        .ai-disclaimer { padding: 8px; border-radius: 6px; background: #f5f6f8; color: #69758a; font-size: 9px; line-height: 1.5; }
+        .dialog-footer { justify-content: flex-end; border-top: 1px solid var(--line); }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        @media (max-width: 1050px) {
+            .sidebar { width: 210px; flex-basis: 210px; }
+            .studio-grid { grid-template-columns: 1fr 1fr; }
+            .studio-grid > :last-child { grid-column: 1 / -1; }
+            .qa-layout { grid-template-columns: 165px minmax(0,1fr); }
+            .citation-drawer { display: none; }
+        }
+        @media (max-width: 760px) {
+            .sidebar { width: 66px; flex-basis: 66px; align-items: center; padding: 18px 7px; }
+            .brand { padding: 0; }
+            .brand-name, .workspace-switcher, .nav-label, .workspace-tab .nav-text, .nav-count, .sidebar-bottom .workspace-tab .nav-text { display: none; }
+            .workspace-tabs { width: 100%; margin-top: 26px; }
+            .workspace-tab { justify-content: center; padding: 0; }
+            .workspace-tab .nav-icon { font-size: 17px; }
+            .sidebar-bottom { width: 100%; }
+            .upload-cta { font-size: 0; }
+            .upload-cta::first-letter { font-size: 17px; }
+            .context-bar { min-height: 58px; gap: 8px; padding: 0 14px; }
+            .global-search { width: auto; flex: 1; }
+            .role-badge { display: none; }
+            .content { padding: 23px 15px 35px; }
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+            .kpi-card { min-height: 110px; padding: 13px; }
+            .dashboard-grid, .two-column { grid-template-columns: 1fr; }
+            .audit-summary { grid-template-columns: repeat(2,1fr); }
+            .studio-grid { grid-template-columns: 1fr; }
+            .studio-grid > :last-child { grid-column: auto; }
+        }
+        @media (max-width: 520px) {
+            .page-heading { align-items: flex-start; }
+            .page-heading > .button { min-height: 32px; padding: 0 9px; font-size: 9px; }
+            .diff-pane { grid-template-columns: 1fr; }
+            .diff-column + .diff-column { border-top: 1px solid var(--line); border-left: 0; }
+            .qa-layout { grid-template-columns: 1fr; }
+            .thread-sidebar { display: none; }
+            .chart-bars, .chart-labels { gap: 8px; padding-right: 14px; padding-left: 14px; }
+            .dialog-grid { grid-template-columns: 1fr; }
+            .shortcut { display: none; }
+            .global-search input { padding-right: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main id="login-screen">
+        <form class="login-card" id="login-form" autocomplete="on">
+            <a class="brand" href="#" aria-label="POLIS.AI">
+                <span class="brand-mark" aria-hidden="true">P.</span>
+                <span class="brand-name">POLIS<span>.AI</span></span>
+            </a>
+            <p class="eyebrow">SECURE WORKSPACE</p>
+            <h1>Sign in to POLIS.AI</h1>
+            <p>Use your workspace account. Access to policies is checked on the server for every request.</p>
+            <label for="login-email">WORK EMAIL</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required>
+            <label for="login-password">PASSWORD</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-primary" type="submit">Sign in</button>
+            <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
+            <p style="font-size:10px">First install? Create the initial administrator from the server terminal.</p>
+        </form>
+    </main>
+    <div class="app-shell" id="app-shell" hidden>
+        <aside class="sidebar" aria-label="Application navigation">
+            <a class="brand" href="#" data-go="dashboard" aria-label="POLIS.AI home">
+                <span class="brand-mark" aria-hidden="true">P.</span>
+                <span class="brand-name">POLIS<span>.AI</span></span>
+            </a>
+            <div class="workspace-switcher" aria-label="Current workspace">
+                <span><small>WORKSPACE</small><span id="workspace-name">POLIS.AI Workspace</span></span>
+                <span aria-hidden="true">⌄</span>
+            </div>
+            <p class="nav-label">Governance</p>
+            <nav class="workspace-tabs" role="tablist" aria-label="Policy workspaces" aria-orientation="vertical">
+                <button class="workspace-tab" id="tab-dashboard" type="button" role="tab" aria-selected="true" aria-controls="panel-dashboard" tabindex="0" data-tab="dashboard">
+                    <span class="nav-icon" aria-hidden="true">◫</span><span class="nav-text">Governance Overview</span>
+                </button>
+                <button class="workspace-tab" id="tab-repository" type="button" role="tab" aria-selected="false" aria-controls="panel-repository" tabindex="-1" data-tab="repository">
+                    <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Policy Repository</span>
+                </button>
+                <button class="workspace-tab" id="tab-drift" type="button" role="tab" aria-selected="false" aria-controls="panel-drift" tabindex="-1" data-tab="drift">
+                    <span class="nav-icon" aria-hidden="true">⇄</span><span class="nav-text">Drift &amp; Conflicts</span><span class="nav-count">4</span>
+                </button>
+                <button class="workspace-tab" id="tab-audits" type="button" role="tab" aria-selected="false" aria-controls="panel-audits" tabindex="-1" data-tab="audits">
+                    <span class="nav-icon" aria-hidden="true">✓</span><span class="nav-text">Compliance Audits</span>
+                </button>
+                <button class="workspace-tab" id="tab-drafting" type="button" role="tab" aria-selected="false" aria-controls="panel-drafting" tabindex="-1" data-tab="drafting">
+                    <span class="nav-icon" aria-hidden="true">✎</span><span class="nav-text">Drafting Studio</span>
+                </button>
+                <button class="workspace-tab" id="tab-qa" type="button" role="tab" aria-selected="false" aria-controls="panel-qa" tabindex="-1" data-tab="qa">
+                    <span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-text">Team Q&amp;A</span>
+                </button>
+            </nav>
+            <div class="sidebar-bottom">
+                <p class="nav-label">Administration</p>
+                <button class="workspace-tab" id="open-access" type="button"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-text">Access &amp; Roles</span></button>
+                <button class="workspace-tab" id="open-policy-approvals" type="button"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-text">Policy Approvals</span></button>
+                <button class="workspace-tab" id="open-audit-log" type="button"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-text">Audit Logs</span></button>
+                <button class="workspace-tab upload-cta" id="open-upload" type="button"><span class="nav-icon" aria-hidden="true">＋</span><span class="nav-text">Upload Policy</span></button>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="context-bar">
+                <div class="global-search">
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+                    <label class="sr-only" for="global-search">Search policies</label>
+                    <input id="global-search" type="search" placeholder="Search policies, clauses, and owners..." aria-keyshortcuts="Control+K">
+                    <span class="shortcut" aria-hidden="true">Ctrl K</span>
+                    <div class="search-results" id="search-results" hidden></div>
+                </div>
+                <span class="context-spacer"></span>
+                <span class="role-badge">Viewing as: <strong id="current-role">—</strong> &nbsp;·&nbsp; <span id="current-scope">—</span></span>
+                <button class="icon-button notification-wrap" id="notification-button" type="button" aria-label="View policy alerts">♧<span class="notification-dot" aria-hidden="true"></span></button>
+                <button class="avatar" id="current-user" type="button" aria-label="Sign out">—</button>
+            </header>
+
+            <main class="content">
+                <p class="inline-notice" id="app-status" role="status" aria-live="polite" hidden></p>
+                <section class="tab-panel" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="0" data-panel="dashboard">
+                    <div class="page-heading">
+                        <div><p class="eyebrow">POLICY HEALTH AT A GLANCE</p><h1>Governance overview</h1><p class="page-description">A clear view of your policy health, changes, and upcoming reviews.</p></div>
+                        <button class="button button-primary" type="button" data-open-upload>＋ &nbsp;Upload policy</button>
+                    </div>
+                    <div class="kpi-grid">
+                        <article class="card kpi-card"><div class="kpi-top"><span>Active policies</span><span class="kpi-icon" aria-hidden="true">▤</span></div><div class="kpi-value" id="kpi-active">0</div><div class="kpi-note">In your access scope</div></article>
+                        <article class="card kpi-card"><div class="kpi-top"><span>Open drift alerts</span><span class="kpi-icon" aria-hidden="true">⇄</span></div><div class="kpi-value" id="kpi-drift">0</div><div class="kpi-note">Changes to review</div></article>
+                        <article class="card kpi-card"><div class="kpi-top"><span>Compliance readiness</span><span class="kpi-icon" aria-hidden="true">◉</span></div><div class="kpi-value"><span id="kpi-readiness">0</span><span style="font-size:15px">%</span></div><div class="kpi-note">Latest completed audit</div></article>
+                        <article class="card kpi-card"><div class="kpi-top"><span>Unresolved audit gaps</span><span class="kpi-icon" aria-hidden="true">⌑</span></div><div class="kpi-value" id="kpi-findings">0</div><div class="kpi-note">Within your access scope</div></article>
+                    </div>
+                    <div class="dashboard-grid">
+                        <section class="card">
+                            <div class="card-heading"><div><h2>Recent drift &amp; conflicts</h2><p>Changes that may need your attention</p></div><button class="button button-small" type="button" data-go="drift">View all</button></div>
+                            <div class="drift-list" id="recent-drift"><p class="empty-state">Loading policy changes…</p></div>
+                        </section>
+                        <section class="card">
+                            <div class="card-heading"><div><h2>Upcoming reviews</h2><p>Policies due for review soon</p></div><button class="button-link" type="button" data-go="repository">See calendar →</button></div>
+                            <div class="queue-list" id="review-queue"><p class="empty-state">Loading review schedule…</p></div>
+                        </section>
+                    </div>
+                    <section class="card chart-card">
+                        <div class="card-heading"><div><h2>Compliance by department</h2><p>Readiness score across active policies</p></div><button class="button button-small" type="button" data-go="audits">Open audit center</button></div>
+                        <div class="chart-bars" id="department-chart" role="img" aria-label="Compliance readiness by department"></div>
+                        <div class="chart-labels" id="department-labels"></div>
+                    </section>
+                </section>
+
+                <section class="tab-panel" id="panel-repository" role="tabpanel" aria-labelledby="tab-repository" tabindex="0" data-panel="repository" hidden>
+                    <div class="page-heading"><div><p class="eyebrow">Governance / Library</p><h1>Policy repository</h1><p class="page-description">Search, filter, and inspect the policies available to your access scope.</p></div><button class="button button-primary" type="button" data-open-upload>＋ &nbsp;Upload policy</button></div>
+                    <div class="card toolbar" aria-label="Policy filters">
+                        <input id="repository-search" type="search" placeholder="Search by title or policy ID" aria-label="Search repository">
+                        <select id="filter-access-tag" aria-label="Filter by access tag"><option value="">All access tags</option><option value="public">Public</option><option value="private">Private</option><option value="confidential">Confidential</option><option value="admin">Admin</option></select>
+                        <select id="filter-status" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active</option><option value="in_review">In review</option><option value="draft">Draft</option></select>
+                        <select id="filter-department" aria-label="Filter by department"><option value="">All departments</option><option>Security</option><option>Legal</option><option>Finance</option><option>HR</option><option>Operations</option></select>
+                        <select id="filter-drift" aria-label="Filter by drift"><option value="">All drift statuses</option><option value="none">None</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+                        <select id="filter-audit" aria-label="Filter by audit status"><option value="">All audit statuses</option><option value="passed">Passed</option><option value="action_required">Action required</option></select>
+                    </div>
+                    <section class="card table-wrap">
+                        <table><thead><tr><th>POLICY</th><th>ACCESS TAG</th><th>VERSION</th><th>STATUS</th><th>DRIFT</th><th>AUDIT</th><th>OWNER</th><th>ACTIONS</th></tr></thead>
+                            <tbody id="policy-rows" aria-live="polite"><tr><td colspan="8" class="empty-state">Loading policies…</td></tr></tbody>
+                        </table>
+                        <div class="table-footer"><span id="policy-total">Loading policies…</span><span id="policy-scope">Access scope is enforced by the server.</span></div>
+                    </section>
+                </section>
+
+                <section class="tab-panel" id="panel-drift" role="tabpanel" aria-labelledby="tab-drift" tabindex="0" data-panel="drift" hidden>
+                    <div class="page-heading"><div><p class="eyebrow">Governance / Change management</p><h1>Drift &amp; conflicts</h1><p class="page-description">Compare policy versions and review semantic changes or cross-policy conflicts.</p></div><button class="button" type="button" data-go="repository">‹ &nbsp;Back to repository</button></div>
+                    <section class="card toolbar" id="drift-record-list" aria-label="Recent policy changes"><span class="empty-state">Loading policy changes…</span></section>
+                    <div class="card compare-controls"><label class="eyebrow" for="baseline" style="margin:0">BASELINE</label><select id="baseline" aria-label="Baseline version"></select><span aria-hidden="true">→</span><label class="eyebrow" for="target" style="margin:0">TARGET</label><select id="target" aria-label="Target version"></select><span class="context-spacer"></span><span class="severity high" id="drift-severity">No comparison</span><span class="severity" id="drift-counts">Select a policy</span></div>
+                    <div class="two-column" style="margin-top:14px">
+                        <section class="card">
+                            <div class="diff-pane">
+                                <div class="diff-column"><p class="diff-label" id="baseline-label">Baseline</p><div id="baseline-sections"><p class="empty-state">Choose versions to compare.</p></div></div>
+                                <div class="diff-column"><p class="diff-label" id="target-label">Target</p><div id="target-sections"><p class="empty-state">Choose versions to compare.</p></div></div>
+                            </div>
+                        </section>
+                        <aside class="card side-card"><h2>Change summary</h2><p id="drift-summary">Select a policy from the repository to compare versions.</p><h2 style="margin-top:16px">Cross-policy conflicts</h2><div id="conflict-list"></div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:14px"><button class="button button-small" type="button" data-drift-action="flagged">Flag for review</button><button class="button button-small" type="button" data-drift-action="reverted">Mark reverted</button><button class="button button-small button-primary" type="button" data-drift-action="accepted">Accept change</button></div></aside>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="panel-audits" role="tabpanel" aria-labelledby="tab-audits" tabindex="0" data-panel="audits" hidden>
+                    <div class="page-heading"><div><p class="eyebrow">Governance / Assurance</p><h1>Compliance audits</h1><p class="page-description">Evaluate policy metadata and review dates; track findings through resolution.</p></div><button class="button button-primary" id="run-audit" type="button">▶ &nbsp;Run audit</button></div>
+                    <section class="card toolbar" aria-label="Audit scope"><label class="eyebrow" for="audit-scope" style="margin:0">SCOPE</label><select id="audit-scope"><option value="all">All policies</option><option value="single">Single policy</option><option value="department">Department</option></select><label class="eyebrow" for="audit-standard" style="margin:0 0 0 10px">STANDARD</label><select id="audit-standard"><option>SOC 2</option><option>ISO 27001</option><option>GDPR</option><option>Internal</option></select><select id="audit-department" aria-label="Department"><option value="">All departments</option><option>Security</option><option>Legal</option><option>Finance</option><option>HR</option><option>Operations</option></select><select id="audit-policy" aria-label="Policy for single-policy audit"><option value="">Choose a policy</option></select></section>
+                    <p class="inline-notice" id="audit-notice">Automated checks are triage aids, not certified compliance assessments.</p>
+                    <div class="audit-summary"><article class="card summary-tile"><small>READINESS SCORE</small><strong class="good" id="audit-readiness">—%</strong></article><article class="card summary-tile"><small>PASS</small><strong class="good" id="audit-pass">—</strong></article><article class="card summary-tile"><small>WARNINGS</small><strong class="warn" id="audit-warnings">—</strong></article><article class="card summary-tile"><small>GAPS TO FIX</small><strong class="bad" id="audit-fails">—</strong></article></div>
+                    <section class="card table-wrap"><div class="card-heading"><div><h2>Gap findings</h2><p id="audit-caption">Findings from the latest audit</p></div><select id="filter-finding-severity" aria-label="Filter findings by severity"><option value="">All severities</option><option>high</option><option>medium</option><option>low</option><option>critical</option></select></div><table><thead><tr><th>SEVERITY</th><th>POLICY / CLAUSE</th><th>FINDING</th><th>ASSIGNEE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="finding-rows"><tr><td colspan="6" class="empty-state">No audit findings loaded.</td></tr></tbody></table></section>
+                </section>
+
+                <section class="tab-panel" id="panel-drafting" role="tabpanel" aria-labelledby="tab-drafting" tabindex="0" data-panel="drafting" hidden>
+                    <div class="page-heading"><div><p class="eyebrow">Governance / Authoring</p><h1>Drafting studio</h1><p class="page-description">Create policy drafts with reference grounding and server-checked publishing permissions.</p></div><span class="status draft" id="draft-status">Unsaved draft</span></div>
+                    <div class="studio-grid">
+                        <section class="card studio-panel"><h2>Draft settings</h2><div class="field"><label for="draft-list">LOAD SAVED DRAFT</label><select id="draft-list"><option value="">New draft</option></select></div><div class="field"><label for="draft-title">POLICY TITLE</label><input id="draft-title" type="text" placeholder="Policy title"></div><div class="field"><label for="draft-code">POLICY ID (NEW POLICIES)</label><input id="draft-code" type="text" placeholder="POL-SEC-015"></div><div class="field"><label for="generation-mode">GENERATION MODE</label><select id="generation-mode"><option value="new">New policy</option><option value="update">Update existing policy</option><option value="audit_fix">Audit fix</option></select></div><div class="field"><label for="draft-policy">POLICY TO UPDATE</label><select id="draft-policy"><option value="">New policy draft</option></select></div><div class="field"><label for="draft-tag">ACCESS TAG</label><select id="draft-tag"><option value="public">Public</option><option value="private">Private</option><option value="confidential">Confidential</option><option value="admin">Admin</option></select></div><div class="field"><label for="references">REFERENCE POLICIES</label><select id="references" multiple size="4" aria-describedby="reference-help"></select><small id="reference-help">Only policies you can access are listed.</small></div><div class="field"><label for="prompt">DRAFTING NOTES</label><textarea id="prompt" placeholder="Describe the policy change or audit remediation."></textarea></div></section>
+                        <section class="card studio-panel"><h2>Policy editor</h2><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button class="button button-small" type="button" data-editor-action="tighten">Tighten language</button><button class="button button-small" type="button" data-editor-action="exceptions">Add exceptions</button><button class="button button-small" type="button" data-editor-action="alignment">Check alignment</button></div><div class="editor" id="draft-editor" contenteditable="true" role="textbox" aria-label="Policy draft editor" aria-multiline="true"></div><p class="inline-notice" id="editor-notice" aria-live="polite">AI generation is disabled in this local preview; write and save your draft here.</p></section>
+                        <aside class="card studio-panel"><h2>Live checks</h2><ul class="checklist" id="draft-checks"><li><span class="pending">!</span><span>Save a draft to check its workflow status.</span></li></ul><p class="eyebrow">WORKFLOW</p><div class="studio-actions"><button class="button" id="save-draft" type="button">Save draft</button><button class="button" id="submit-draft" type="button">Submit for review</button><button class="button button-primary" id="publish-draft" type="button">Approve &amp; publish</button></div><p id="draft-notice" class="inline-notice" role="status" aria-live="polite"></p></aside>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="panel-qa" role="tabpanel" aria-labelledby="tab-qa" tabindex="0" data-panel="qa" hidden>
+                    <div class="page-heading"><div><p class="eyebrow">Governance / Knowledge assistant</p><h1>Team Q&amp;A</h1><p class="page-description">Search only policy sections authorized for your account; answers include source citations.</p></div><button class="button" id="new-question" type="button">＋ &nbsp;New question</button></div>
+                    <section class="card qa-layout">
+                        <aside class="thread-sidebar"><h2>Recent questions</h2><div id="thread-list"><p class="empty-state">No saved questions yet.</p></div></aside>
+                        <div class="chat-area">
+                            <div class="scope-banner" id="qa-scope">Your questions are grounded only in policies permitted for your account.</div>
+                            <div class="field" style="grid-template-columns:1fr 1fr;margin-top:9px"><label for="qa-department">Filter by department<select id="qa-department"><option value="">All permitted departments</option></select></label><label for="qa-policy-filter">Filter by policy<select id="qa-policy-filter"><option value="">All permitted policies</option></select></label></div>
+                            <div class="messages" id="messages" aria-live="polite"><p class="empty-state">Ask a question to search authorized policy sections.</p>
+                            </div>
+                            <form class="chat-input" id="question-form"><label class="sr-only" for="question">Ask a policy question</label><input id="question" type="text" placeholder="Ask a question about your policies..." required><button class="button button-primary" type="submit">Send</button></form>
+                        </div>
+                        <aside class="citation-drawer"><h2>Source citation</h2><div id="citation-detail"><p class="empty-state">Select a numbered citation in an answer to inspect its authorized source.</p></div></aside>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <dialog id="upload-dialog" aria-labelledby="upload-title">
+        <form method="dialog" id="upload-form">
+            <div class="dialog-header"><h2 id="upload-title">Upload a policy</h2><button class="icon-button" value="cancel" aria-label="Close upload dialog">×</button></div>
+            <div class="dialog-body">
+                <p class="step-heading">STEP 1 · FILE &amp; CORE IDENTITY</p>
+                <div class="drop-zone"><p>Choose a policy document to add to the processing queue</p><small>PDF, DOCX, or TXT · Up to 25 MB · Upload one version at a time</small><input class="upload-file" id="policy-file" type="file" accept=".pdf,.doc,.docx,.txt" aria-label="Choose policy file" required></div>
+                <ul id="file-queue" class="inline-notice" aria-live="polite"><li>No file selected.</li></ul>
+                <div class="dialog-grid">
+                    <div class="field"><label for="policy-title">POLICY TITLE</label><input id="policy-title" type="text" placeholder="e.g. Data Retention Policy" required maxlength="200"></div>
+                    <div class="field"><label for="policy-id">POLICY ID</label><input id="policy-id" type="text" placeholder="e.g. POL-SEC-014" required maxlength="32"></div>
+                    <div class="field"><label for="policy-department">DEPARTMENT</label><select id="policy-department"><option>Security</option><option>Legal</option><option>HR</option><option>Engineering</option><option>Finance</option><option>Operations</option><option>Company-Wide</option></select></div>
+                    <div class="field"><label for="policy-category">CATEGORY</label><select id="policy-category"><option>Security</option><option>Privacy</option><option>HR</option><option>Governance</option><option>Compliance</option><option>Operations</option></select></div>
+                    <div class="field"><label for="policy-version">VERSION NUMBER</label><input id="policy-version" type="text" placeholder="1.0.0" required pattern="[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-[a-zA-Z0-9.-]+)?"></div>
+                    <div class="field"><label for="release-type">RELEASE TYPE</label><select id="release-type"><option value="major">Major</option><option value="minor">Minor</option><option value="hotfix">Hotfix</option></select></div>
+                </div>
+                <p class="step-heading">STEP 2 · ACCESS &amp; LINEAGE</p>
+                <div class="access-options" role="radiogroup" aria-label="Policy access tag">
+                    <label class="access-option"><span><input type="radio" name="access-tag" value="public" checked> Public</span></label>
+                    <label class="access-option"><span><input type="radio" name="access-tag" value="private"> Private</span></label>
+                    <label class="access-option"><span><input type="radio" name="access-tag" value="confidential"> Confidential</span></label>
+                    <label class="access-option"><span><input type="radio" name="access-tag" value="admin"> Admin</span></label>
+                </div>
+                <p class="permission-preview" id="permission-preview" aria-live="polite">Visible to everyone in the organization and eligible for policy search and Q&amp;A citations.</p>
+                <div class="dialog-grid">
+                    <div class="field"><label for="supersedes">SUPERSEDES POLICY</label><select id="supersedes"><option value="">No predecessor</option></select></div>
+                    <div class="field"><label for="allowed-departments">ALLOWED DEPARTMENTS (PRIVATE)</label><input id="allowed-departments" type="text" placeholder="Security, Legal"></div>
+                    <div class="field"><label for="policy-owner">OWNER EMAIL</label><input id="policy-owner" type="email" placeholder="Defaults to you"></div>
+                    <div class="field"><label for="approvers">APPROVER EMAILS</label><input id="approvers" type="text" placeholder="legal@example.com, owner@example.com"></div>
+                    <div class="field"><label for="regulatory-tags">REGULATORY TAGS</label><input id="regulatory-tags" type="text" placeholder="SOC 2, ISO 27001, GDPR"></div>
+                    <div class="field"><label for="effective-date">EFFECTIVE DATE</label><input id="effective-date" type="date" required></div>
+                    <div class="field"><label for="review-date">REVIEW DATE</label><input id="review-date" type="date" required></div>
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;color:#5e6a7e;font-size:10px"><input type="checkbox" checked disabled> Index extracted text for authorized search; drift records are created when a predecessor is selected</label>
+                <p class="upload-status" id="upload-status" role="status" hidden></p>
+            </div>
+            <div class="dialog-footer"><button class="button" value="cancel">Close</button><button class="button" id="submit-upload-version" type="button" hidden>Submit for review</button><button class="button button-primary" id="process-upload" type="button">Upload &amp; process</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="policy-approvals-dialog" aria-labelledby="policy-approvals-title">
+        <div class="dialog-header"><h2 id="policy-approvals-title">Policy approvals</h2><button class="icon-button" type="button" data-close-dialog="policy-approvals-dialog" aria-label="Close policy approvals">×</button></div>
+        <div class="dialog-body">
+            <p class="inline-notice">Versions remain unpublished until assigned approvers approve them and a Governance Admin publishes them. The current active version remains available until then.</p>
+            <div id="policy-approval-list"><p class="empty-state">Loading policy versions…</p></div>
+        </div>
+    </dialog>
+
+    <dialog id="access-dialog" aria-labelledby="access-title">
+        <div class="dialog-header"><h2 id="access-title">Access &amp; roles</h2><button class="icon-button" type="button" data-close-dialog="access-dialog" aria-label="Close access and roles">×</button></div>
+        <div class="dialog-body">
+            <p class="inline-notice">Workspace access is enforced by the API. Passwords are hashed before storage; they are never returned by this screen.</p>
+            <form id="create-user-form">
+                <div class="dialog-grid">
+                    <div class="field"><label for="new-user-name">FULL NAME</label><input id="new-user-name" required maxlength="160"></div>
+                    <div class="field"><label for="new-user-email">WORK EMAIL</label><input id="new-user-email" type="email" required maxlength="254"></div>
+                    <div class="field"><label for="new-user-role">ROLE</label><select id="new-user-role"><option value="employee">Employee</option><option value="manager">Department Manager / Policy Owner</option><option value="auditor">Compliance / Legal Auditor</option><option value="admin">Governance Admin</option></select></div>
+                    <div class="field"><label for="new-user-department">DEPARTMENT</label><select id="new-user-department"><option>Company-Wide</option><option>Legal</option><option>HR</option><option>Engineering</option><option>Security</option><option>Finance</option><option>Operations</option></select></div>
+                    <div class="field"><label for="new-user-password">TEMPORARY PASSWORD (14+ CHARACTERS)</label><input id="new-user-password" type="password" minlength="14" autocomplete="new-password" required></div>
+                </div>
+                <button class="button button-primary" type="submit">Add user</button>
+                <p id="user-form-status" class="inline-notice" role="status" aria-live="polite"></p>
+            </form>
+            <div class="table-wrap"><table><thead><tr><th>USER</th><th>ROLE</th><th>DEPARTMENT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="user-rows"><tr><td colspan="5" class="empty-state">Loading users…</td></tr></tbody></table></div>
+            <h2 style="margin-top:20px">Pending access changes</h2>
+            <div id="access-request-list"><p class="empty-state">No pending approvals.</p></div>
+        </div>
+    </dialog>
+
+    <dialog id="auditlog-dialog" aria-labelledby="auditlog-title">
+        <div class="dialog-header"><h2 id="auditlog-title">Audit log</h2><button class="icon-button" type="button" data-close-dialog="auditlog-dialog" aria-label="Close audit log">×</button></div>
+        <div class="dialog-body"><p class="inline-notice">Append-only activity records for this workspace. Sensitive document content is not logged.</p><div id="audit-log-list"><p class="empty-state">Loading audit events…</p></div></div>
+    </dialog>
+
+    <dialog id="access-change-dialog" aria-labelledby="access-change-title">
+        <form id="access-change-form">
+            <div class="dialog-header"><h2 id="access-change-title">Request access change</h2><button class="icon-button" type="button" data-close-dialog="access-change-dialog" aria-label="Close access change dialog">×</button></div>
+            <div class="dialog-body">
+                <p id="access-change-policy" class="inline-notice"></p>
+                <div class="field"><label for="access-change-tag">NEW ACCESS TAG</label><select id="access-change-tag"><option value="public">Public</option><option value="private">Private</option><option value="confidential">Confidential</option><option value="admin">Admin</option></select></div>
+                <p class="inline-notice">Lowering restrictions requires separate policy-owner and Governance Admin approvals.</p>
+                <p id="access-change-status" class="inline-notice" role="status" aria-live="polite"></p>
+                <button class="button button-primary" type="submit">Submit access request</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        (() => {
+            "use strict";
+            const $ = (id) => document.getElementById(id);
+            const tabs = [...document.querySelectorAll('[role="tab"]')];
+            const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+            const state = {
+                user: null, csrf: "", policies: [], drift: [], findings: [],
+                draftId: null, draftStatus: "draft", driftId: null,
+                policyId: null, qaThreadId: null, accessPolicyId: null,
+                pendingVersionId: null, activeTab: "dashboard", searchTimer: null
+            };
+            const roleNames = {
+                employee: "Employee", manager: "Department Manager",
+                auditor: "Compliance / Legal Auditor", admin: "Governance Admin"
+            };
+            const accessNames = {
+                public: "Public", private: "Private",
+                confidential: "Confidential", admin: "Admin"
+            };
+
+            function node(tag, className, text) {
+                const item = document.createElement(tag);
+                if (className) item.className = className;
+                if (text !== undefined && text !== null) item.textContent = text;
+                return item;
+            }
+
+            function setNotice(id, message, kind = "") {
+                const target = $(id);
+                if (!target) return;
+                target.textContent = message || "";
+                target.hidden = !message;
+                target.classList.toggle("error", kind === "error");
+                target.classList.toggle("success", kind === "success");
+            }
+
+            function showStatus(message, kind = "") {
+                setNotice("app-status", message, kind);
+            }
+
+            function setEmpty(target, message, colspan) {
+                target.replaceChildren();
+                const row = node("tr");
+                const cell = node("td", "empty-state", message);
+                if (colspan) cell.colSpan = colspan;
+                row.append(cell);
+                target.append(row);
+            }
+
+            function makeButton(text, handler, className = "button button-small") {
+                const item = node("button", className, text);
+                item.type = "button";
+                item.addEventListener("click", handler);
+                return item;
+            }
+
+            function formatDate(value) {
+                if (!value) return "Not scheduled";
+                const parsed = new Date(`${value.slice(0, 10)}T12:00:00`);
+                return Number.isNaN(parsed.getTime())
+                    ? value
+                    : parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+            }
+
+            function formatTime(value) {
+                const parsed = new Date(value);
+                return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
+            }
+
+            function initials(name) {
+                return (name || "?").split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+            }
+
+            function visibleTabs() {
+                return tabs.filter((tab) => !tab.hidden);
+            }
+
+            function activateTab(tab, moveFocus = false) {
+                if (!tab || tab.hidden) return;
+                state.activeTab = tab.dataset.tab;
+                tabs.forEach((item) => {
+                    const selected = item === tab;
+                    item.setAttribute("aria-selected", String(selected));
+                    item.tabIndex = selected ? 0 : -1;
+                });
+                panels.forEach((panel) => {
+                    panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+                });
+                showStatus("");
+                if (moveFocus) tab.focus();
+                loadTab(tab.dataset.tab);
+            }
+
+            function navigate(name) {
+                const tab = tabs.find((item) => item.dataset.tab === name);
+                if (tab && !tab.hidden) activateTab(tab, true);
+            }
+
+            function setUser(user) {
+                state.user = user;
+                $("login-screen").hidden = true;
+                $("app-shell").hidden = false;
+                $("current-role").textContent = roleNames[user.role] || user.role;
+                $("current-scope").textContent = user.role === "admin"
+                    ? "All workspace policies"
+                    : user.role === "auditor"
+                        ? "Public, Private & Confidential"
+                        : user.role === "manager"
+                            ? `${user.department} policies`
+                            : `Public + ${user.department} Private`;
+                $("current-user").textContent = initials(user.full_name);
+                $("current-user").setAttribute("aria-label", `Sign out ${user.full_name}`);
+                $("workspace-name").textContent = "POLIS.AI Workspace";
+                $("tab-audits").hidden = user.role === "employee";
+                $("tab-drafting").hidden = user.role === "employee";
+                $("open-access").hidden = user.role !== "admin";
+                $("open-audit-log").hidden = user.role !== "admin";
+                $("open-policy-approvals").hidden = user.role === "employee";
+                $("open-upload").hidden = !["admin", "manager"].includes(user.role);
+                document.querySelectorAll("[data-open-upload]").forEach((button) => {
+                    button.hidden = !["admin", "manager"].includes(user.role);
+                });
+                $("run-audit").hidden = !["admin", "auditor"].includes(user.role);
+                $("draft-tag").querySelector('option[value="admin"]').hidden = user.role !== "admin";
+                if (user.role === "manager") {
+                    $("policy-department").value = user.department;
+                    $("policy-department").disabled = true;
+                    $("new-user-department").value = user.department;
+                }
+                if (user.role === "employee") {
+                    $("qa-department").disabled = true;
+                } else {
+                    $("qa-department").disabled = false;
+                }
+                if (user.role !== "admin" && ["access", "audit-log"].includes(state.activeTab)) {
+                    state.activeTab = "dashboard";
+                }
+                const selected = tabs.find((tab) => tab.dataset.tab === state.activeTab && !tab.hidden)
+                    || tabs.find((tab) => tab.dataset.tab === "dashboard");
+                activateTab(selected);
+            }
+
+            function signedOut(message = "") {
+                state.user = null;
+                state.csrf = "";
+                state.policies = [];
+                state.draftId = null;
+                $("app-shell").hidden = true;
+                $("login-screen").hidden = false;
+                $("login-password").value = "";
+                $("login-status").textContent = message;
+            }
+
+            async function api(path, options = {}) {
+                const method = options.method || "GET";
+                const headers = new Headers();
+                const init = { method, headers, credentials: "same-origin" };
+                if (!["GET", "HEAD", "OPTIONS"].includes(method) && state.csrf) {
+                    headers.set("X-CSRF-Token", state.csrf);
+                }
+                if (options.json !== undefined) {
+                    headers.set("Content-Type", "application/json");
+                    init.body = JSON.stringify(options.json);
+                } else if (options.form) {
+                    init.body = options.form;
+                } else if (options.urlencoded) {
+                    headers.set("Content-Type", "application/x-www-form-urlencoded");
+                    init.body = new URLSearchParams(options.urlencoded);
+                }
+                const response = await fetch(`/api${path}`, init);
+                const payload = response.status === 204 ? null : await response.json().catch(() => null);
+                if (!response.ok) {
+                    const message = payload?.detail || `Request failed (${response.status}).`;
+                    if (response.status === 401 && state.user) signedOut(message);
+                    throw new Error(message);
+                }
+                return payload;
+            }
+
+            async function loadTab(name) {
+                try {
+                    if (name === "dashboard") await loadDashboard();
+                    if (name === "repository") await loadPolicies();
+                    if (name === "drift") await loadDrift();
+                    if (name === "audits") await loadAudits();
+                    if (name === "drafting") await loadDrafts();
+                    if (name === "qa") await loadThreads();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function loadDashboard() {
+                const data = await api("/dashboard");
+                $("kpi-active").textContent = data.active_policy_count;
+                $("kpi-drift").textContent = data.open_drift_count;
+                $("kpi-readiness").textContent = data.compliance_readiness;
+                $("kpi-findings").textContent = data.unresolved_findings;
+                const driftList = $("recent-drift");
+                driftList.replaceChildren();
+                if (!data.recent_drift.length) {
+                    driftList.append(node("p", "empty-state", "No open changes in your access scope."));
+                } else {
+                    data.recent_drift.forEach((item) => {
+                        const row = node("button", "drift-row");
+                        row.type = "button";
+                        row.style.width = "100%";
+                        row.style.border = "0";
+                        row.style.background = "transparent";
+                        row.style.textAlign = "left";
+                        const symbol = node("span", "row-symbol", "⇄");
+                        const detail = node("span");
+                        detail.append(node("span", "row-title", `${item.policy.code} · ${item.policy.title}`));
+                        detail.append(node("span", "row-meta", item.summary));
+                        const severity = node("span", `severity ${item.severity}`, item.severity);
+                        row.append(symbol, detail, severity);
+                        row.addEventListener("click", () => {
+                            state.driftId = item.id;
+                            state.policyId = item.policy.id;
+                            navigate("drift");
+                        });
+                        driftList.append(row);
+                    });
+                }
+                const queue = $("review-queue");
+                queue.replaceChildren();
+                if (!data.upcoming_reviews.length) {
+                    queue.append(node("p", "empty-state", "No reviews due in the next 30 days."));
+                } else {
+                    data.upcoming_reviews.forEach((item) => {
+                        const row = node("div", "queue-row");
+                        const date = node("span", "date-box");
+                        const parsed = new Date(`${item.review_date}T12:00:00`);
+                        date.append(node("strong", "", Number.isNaN(parsed.getTime()) ? "—" : String(parsed.getDate())));
+                        date.append(node("span", "", Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString(undefined, { month: "short" }).toUpperCase()));
+                        const info = node("span", "queue-info");
+                        info.append(node("span", "row-title", item.title));
+                        info.append(node("span", "row-meta", `${item.code} · ${item.days_until_review < 0 ? "Overdue" : `${item.days_until_review} days`} · ${item.owner_name}`));
+                        row.append(date, info, node("span", "owner-dot", initials(item.owner_name)));
+                        queue.append(row);
+                    });
+                }
+                renderChart(data.department_scores || []);
+                const driftCount = $("tab-drift").querySelector(".nav-count");
+                driftCount.textContent = data.open_drift_count;
+                driftCount.hidden = data.open_drift_count === 0;
+            }
+
+            function renderChart(scores) {
+                const bars = $("department-chart");
+                const labels = $("department-labels");
+                bars.replaceChildren();
+                labels.replaceChildren();
+                const rows = scores.slice(0, 4);
+                if (!rows.length) {
+                    bars.append(node("p", "empty-state", "No active policy scores available."));
+                    bars.setAttribute("aria-label", "No compliance score data available");
+                    return;
+                }
+                bars.setAttribute("aria-label", rows.map((row) => `${row.department}: ${row.score}%`).join("; "));
+                rows.forEach((row) => {
+                    const group = node("div", "chart-group");
+                    const bar = node("span", "bar");
+                    bar.style.height = `${Math.max(7, Math.min(100, row.score))}%`;
+                    bar.title = `${row.score}% readiness`;
+                    const rest = node("span", "bar secondary");
+                    rest.style.height = `${Math.max(0, 100 - row.score)}%`;
+                    group.append(bar, rest);
+                    bars.append(group);
+                    labels.append(node("span", "", row.department));
+                });
+                for (let index = rows.length; index < 4; index += 1) {
+                    bars.append(node("div", "chart-group"));
+                    labels.append(node("span", "", ""));
+                }
+            }
+
+            function queryFromFilters() {
+                const values = {
+                    search: $("repository-search").value.trim(),
+                    access_tag: $("filter-access-tag").value,
+                    status: $("filter-status").value,
+                    department: $("filter-department").value,
+                    drift_status: $("filter-drift").value,
+                    audit_status: $("filter-audit").value
+                };
+                const params = new URLSearchParams();
+                Object.entries(values).forEach(([key, value]) => {
+                    if (value) params.set(key, value);
+                });
+                return params.toString();
+            }
+
+            async function loadPolicies() {
+                const suffix = queryFromFilters();
+                const requests = [api(`/policies${suffix ? `?${suffix}` : ""}`)];
+                if (suffix) requests.push(api("/policies"));
+                const [data, allPolicies] = await Promise.all(requests);
+                state.policies = (allPolicies || data).items;
+                renderPolicies(data);
+                fillPolicyOptions();
+                return data.items;
+            }
+
+            function renderPolicies(data) {
+                const rows = $("policy-rows");
+                rows.replaceChildren();
+                if (!data.items.length) {
+                    setEmpty(rows, "No policies match your access scope and filters.", 8);
+                    $("policy-total").textContent = "0 policies";
+                    return;
+                }
+                data.items.forEach((policy) => {
+                    const row = node("tr");
+                    const identity = node("td");
+                    identity.append(node("span", "policy-name", policy.title));
+                    identity.append(node("span", "policy-id", policy.code));
+                    const tag = node("td");
+                    tag.append(node("span", `tag ${policy.access_tag}`, accessNames[policy.access_tag] || policy.access_tag));
+                    const version = node("td", "", `v${policy.version}`);
+                    const status = node("td");
+                    status.append(node("span", `status ${policy.status === "in_review" ? "review" : policy.status}`, policy.status.replace("_", " ")));
+                    const drift = node("td");
+                    drift.append(policy.drift_status === "none"
+                        ? node("span", "severity low", "None")
+                        : node("span", `severity ${policy.drift_status}`, policy.drift_status));
+                    const audit = node("td", "", `${policy.audit_score}%`);
+                    const owner = node("td", "", policy.owner_name);
+                    const actions = node("td");
+                    actions.style.display = "flex";
+                    actions.style.gap = "8px";
+                    actions.append(makeButton("Compare", () => {
+                        state.policyId = policy.id;
+                        state.driftId = policy.drift_id;
+                        navigate("drift");
+                    }, "table-action"));
+                    if (!policy.metadata_only && policy.version_id) {
+                        actions.append(makeButton("Download", () => downloadPolicy(policy.version_id), "table-action"));
+                    }
+                    if (["admin", "manager"].includes(state.user.role) && !policy.metadata_only) {
+                        actions.append(makeButton("Access", () => openAccessChange(policy), "table-action"));
+                    }
+                    row.append(identity, tag, version, status, drift, audit, owner, actions);
+                    rows.append(row);
+                });
+                $("policy-total").textContent = `${data.total} ${data.total === 1 ? "policy" : "policies"}`;
+                $("policy-scope").textContent = state.user.role === "admin"
+                    ? "Governance Admin · all workspace policies"
+                    : `Server-filtered for ${state.user.department} · unauthorized content is not returned`;
+            }
+
+            function fillSelect(select, items, placeholder, valueOf, labelOf) {
+                select.replaceChildren();
+                if (placeholder !== null) {
+                    const option = node("option", "", placeholder);
+                    option.value = "";
+                    select.append(option);
+                }
+                items.forEach((item) => {
+                    const option = node("option", "", labelOf(item));
+                    option.value = valueOf(item);
+                    select.append(option);
+                });
+            }
+
+            function fillPolicyOptions() {
+                const accessible = state.policies.filter((policy) => !policy.metadata_only);
+                const policyLabel = (policy) => `${policy.code} · ${policy.title}`;
+                fillSelect($("draft-policy"), accessible, "New policy draft", (item) => item.id, policyLabel);
+                fillSelect($("supersedes"), accessible, "No predecessor", (item) => item.id, policyLabel);
+                fillSelect($("audit-policy"), accessible.filter((item) => item.status === "active"), "Choose a policy", (item) => item.id, policyLabel);
+                fillSelect($("qa-policy-filter"), accessible, "All permitted policies", (item) => item.id, policyLabel);
+                const departments = [...new Set(accessible.map((item) => item.department))].sort();
+                fillSelect($("qa-department"), departments, "All permitted departments", (item) => item, (item) => item);
+                fillSelect($("references"), accessible, null, (item) => item.version_id, policyLabel);
+                if (state.user.role === "manager") {
+                    fillSelect($("audit-department"), [state.user.department], null, (item) => item, (item) => item);
+                    $("audit-department").disabled = true;
+                } else {
+                    fillSelect($("audit-department"), departments, "All departments", (item) => item, (item) => item);
+                }
+            }
+
+            async function downloadPolicy(versionId) {
+                try {
+                    const response = await fetch(`/api/files/${encodeURIComponent(versionId)}`, { credentials: "same-origin" });
+                    if (!response.ok) {
+                        const payload = await response.json().catch(() => null);
+                        throw new Error(payload?.detail || `Download failed (${response.status}).`);
+                    }
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const link = node("a");
+                    link.href = url;
+                    link.download = "policy-source";
+                    document.body.append(link);
+                    link.click();
+                    link.remove();
+                    URL.revokeObjectURL(url);
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function loadDrift() {
+                const result = await api("/drift");
+                state.drift = result.items;
+                renderDriftList();
+                const selected = state.drift.find((item) => item.id === state.driftId)
+                    || state.drift.find((item) => item.policy.id === state.policyId)
+                    || state.drift[0];
+                if (!selected) {
+                    $("baseline-sections").replaceChildren(node("p", "empty-state", "No comparable policy versions in your access scope."));
+                    $("target-sections").replaceChildren(node("p", "empty-state", "Upload a version or select a policy from the repository."));
+                    $("drift-summary").textContent = "No policy changes are available.";
+                    $("drift-record-list").replaceChildren(node("span", "empty-state", "No policy changes available."));
+                    $("conflict-list").replaceChildren();
+                    return;
+                }
+                state.driftId = selected.id;
+                state.policyId = selected.policy.id;
+                await loadVersions(selected.policy.id, selected);
+            }
+
+            function renderDriftList() {
+                const target = $("drift-record-list");
+                target.replaceChildren();
+                if (!state.drift.length) {
+                    target.append(node("span", "empty-state", "No policy changes available."));
+                    return;
+                }
+                state.drift.forEach((item) => {
+                    const button = makeButton(`${item.policy.code} · v${item.policy.version} · ${item.resolution_status}`, async () => {
+                        state.driftId = item.id;
+                        state.policyId = item.policy.id;
+                        try {
+                            await loadVersions(item.policy.id, item);
+                        } catch (error) {
+                            showStatus(error.message, "error");
+                        }
+                    }, "button button-small");
+                    button.setAttribute("aria-pressed", String(item.id === state.driftId));
+                    target.append(button);
+                });
+            }
+
+            async function loadVersions(policyId, drift = null) {
+                const result = await api(`/policies/${encodeURIComponent(policyId)}/versions`);
+                const versions = result.items;
+                fillSelect($("baseline"), versions, null, (item) => item.id, (item) => `v${item.version} · ${item.status}`);
+                fillSelect($("target"), versions, null, (item) => item.id, (item) => `v${item.version} · ${item.status}`);
+                if (!versions.length) {
+                    $("drift-summary").textContent = "No readable versions are available.";
+                    return;
+                }
+                $("baseline").value = drift?.baseline_version_id || versions[Math.min(1, versions.length - 1)].id;
+                $("target").value = drift?.target_version_id || versions[0].id;
+                state.driftId = drift?.id || null;
+                const allowResolve = state.user.role !== "employee";
+                document.querySelectorAll("[data-drift-action]").forEach((button) => {
+                    button.disabled = !allowResolve || !state.driftId;
+                });
+                renderDriftList();
+                await compareSelectedVersions();
+            }
+
+            async function compareSelectedVersions() {
+                if (!state.policyId || !$("baseline").value || !$("target").value) return;
+                const params = new URLSearchParams({
+                    baseline_id: $("baseline").value,
+                    target_id: $("target").value
+                });
+                const result = await api(`/policies/${encodeURIComponent(state.policyId)}/compare?${params}`);
+                $("baseline-label").textContent = `Baseline · v${result.baseline.version}`;
+                $("target-label").textContent = `Target · v${result.target.version}`;
+                $("drift-severity").textContent = `${result.severity} impact`;
+                $("drift-severity").className = `severity ${result.severity}`;
+                $("drift-counts").textContent = `+${result.counts.added} · ~${result.counts.modified} · −${result.counts.removed}`;
+                $("drift-summary").textContent = `${result.counts.added} added, ${result.counts.modified} modified, and ${result.counts.removed} removed sections.`;
+                renderChanges(result.changes);
+                renderConflicts(result.conflicts);
+            }
+
+            function renderChanges(changes) {
+                const before = $("baseline-sections");
+                const after = $("target-sections");
+                before.replaceChildren();
+                after.replaceChildren();
+                if (!changes.length) {
+                    before.append(node("p", "empty-state", "No sections in this version."));
+                    after.append(node("p", "empty-state", "No sections in this version."));
+                    return;
+                }
+                changes.forEach((change) => {
+                    if (change.state !== "added") {
+                        const block = node("article", `clause ${change.state === "modified" ? "changed" : ""}`);
+                        block.append(node("strong", "", `${change.section_id} · ${change.heading}`));
+                        block.append(node("p", "", change.before || "Section removed."));
+                        before.append(block);
+                    }
+                    if (change.state !== "removed") {
+                        const block = node("article", `clause ${change.state === "modified" || change.state === "added" ? "changed" : ""}`);
+                        block.append(node("strong", "", `${change.section_id} · ${change.heading}`));
+                        block.append(node("p", "", change.after || "Section added."));
+                        after.append(block);
+                    }
+                });
+            }
+
+            function renderConflicts(conflicts) {
+                const target = $("conflict-list");
+                target.replaceChildren();
+                if (!conflicts.length) {
+                    target.append(node("p", "empty-state", "No pending cross-policy conflicts."));
+                    return;
+                }
+                conflicts.forEach((conflict) => {
+                    const title = conflict.restricted
+                        ? conflict.message
+                        : `${conflict.policy_code} · ${conflict.policy_title}: ${conflict.description}`;
+                    target.append(node("div", "conflict-box", title));
+                });
+            }
+
+            async function resolveDrift(action) {
+                if (!state.driftId) return;
+                try {
+                    await api(`/drift/${encodeURIComponent(state.driftId)}/resolve`, { method: "POST", json: { action } });
+                    showStatus(`Change marked ${action}.`, "success");
+                    await loadDrift();
+                    await loadDashboard();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function loadAudits() {
+                const data = await api("/audits");
+                state.findings = data.findings;
+                const audit = data.audits[0];
+                $("audit-readiness").textContent = audit ? `${audit.readiness_score}%` : "—%";
+                $("audit-pass").textContent = audit?.pass_count ?? "—";
+                $("audit-warnings").textContent = audit?.warning_count ?? "—";
+                $("audit-fails").textContent = audit?.fail_count ?? "—";
+                $("audit-caption").textContent = audit
+                    ? `Latest run: ${audit.standard} · ${formatTime(audit.created_at)}`
+                    : "Run an audit to create the first report.";
+                renderFindings();
+                if (state.policies.length === 0) await loadPolicies();
+            }
+
+            function renderFindings() {
+                const target = $("finding-rows");
+                target.replaceChildren();
+                const severity = $("filter-finding-severity").value;
+                const findings = state.findings.filter((item) => !severity || item.severity === severity);
+                if (!findings.length) {
+                    setEmpty(target, "No findings match this filter.", 6);
+                    return;
+                }
+                findings.forEach((finding) => {
+                    const row = node("tr");
+                    row.append(node("td", "", finding.severity));
+                    row.append(node("td", "", `${finding.policy_code} · ${finding.clause_number || "General"}`));
+                    const description = node("td");
+                    description.append(node("span", "", finding.description));
+                    if (finding.quoted_clause) {
+                        const details = node("details");
+                        details.append(node("summary", "", "Quoted clause"));
+                        details.append(node("p", "", finding.quoted_clause));
+                        description.append(details);
+                    }
+                    row.append(description, node("td", "", finding.assignee));
+                    row.append(node("td", "", finding.status.replace("_", " ")));
+                    const actions = node("td");
+                    if (finding.status !== "resolved" && finding.status !== "waived") {
+                        actions.append(makeButton("Mark resolved", () => updateFinding(finding.id, "resolved")));
+                    }
+                    if (finding.status === "open") {
+                        actions.append(makeButton("In progress", () => updateFinding(finding.id, "in_progress")));
+                    }
+                    if (state.user.role !== "employee") {
+                        actions.append(makeButton("Create remediation draft", () => createRemediationDraft(finding), "table-action"));
+                    }
+                    row.append(actions);
+                    target.append(row);
+                });
+            }
+
+            async function updateFinding(id, status) {
+                try {
+                    await api(`/findings/${encodeURIComponent(id)}`, { method: "PATCH", json: { status } });
+                    await loadAudits();
+                    showStatus("Finding status updated.", "success");
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function runAudit() {
+                const scope = $("audit-scope").value;
+                const body = {
+                    scope,
+                    standard: $("audit-standard").value,
+                    department: scope === "department" ? $("audit-department").value : null,
+                    policy_id: scope === "single" ? $("audit-policy").value : null
+                };
+                const button = $("run-audit");
+                button.disabled = true;
+                try {
+                    const result = await api("/audits", { method: "POST", json: body });
+                    $("audit-notice").textContent = result.notice;
+                    await loadAudits();
+                    showStatus(`Audit completed: ${result.policies_checked} policies checked.`, "success");
+                    await loadDashboard();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                } finally {
+                    button.disabled = false;
+                }
+            }
+
+            async function loadDrafts() {
+                const result = await api("/drafts");
+                fillSelect($("draft-list"), result.items, "New draft", (item) => item.id, (item) => `${item.title} · ${item.status}`);
+                if (state.draftId) {
+                    $("draft-list").value = state.draftId;
+                    const selected = result.items.find((item) => item.id === state.draftId);
+                    if (selected) renderDraft(selected);
+                }
+                if (state.policies.length === 0) await loadPolicies();
+            }
+
+            function selectedReferenceIds() {
+                return [...$("references").selectedOptions].map((option) => option.value);
+            }
+
+            function draftFormBody() {
+                return {
+                    title: $("draft-title").value.trim(),
+                    code: $("draft-code").value.trim() || null,
+                    content: $("draft-editor").innerText.trim(),
+                    generation_mode: $("generation-mode").value,
+                    access_tag: $("draft-tag").value,
+                    department: $("draft-policy").value
+                        ? state.policies.find((item) => item.id === $("draft-policy").value)?.department
+                        : state.user.department,
+                    category: "Governance",
+                    policy_id: $("draft-policy").value || null,
+                    reference_version_ids: selectedReferenceIds()
+                };
+            }
+
+            function renderDraft(draft) {
+                state.draftId = draft.id;
+                state.draftStatus = draft.status;
+                $("draft-title").value = draft.title;
+                $("draft-code").value = draft.code || "";
+                $("draft-editor").textContent = draft.content || "";
+                $("generation-mode").value = draft.generation_mode;
+                $("draft-tag").value = draft.access_tag;
+                $("draft-policy").value = draft.policy_id || "";
+                [...$("references").options].forEach((option) => {
+                    option.selected = false;
+                });
+                $("draft-list").value = draft.id;
+                $("draft-status").textContent = draft.status.replace("_", " ");
+                $("draft-status").className = `status ${draft.status === "in_review" ? "review" : draft.status === "published" ? "active" : "draft"}`;
+                $("submit-draft").disabled = draft.status !== "draft";
+                $("publish-draft").disabled = draft.status !== "in_review" || state.user.role !== "admin";
+                $("publish-draft").hidden = state.user.role !== "admin";
+                $("draft-checks").replaceChildren();
+                const checks = [
+                    ["Saved", "The current draft is stored in this workspace."],
+                    ["Workflow", `Current state: ${draft.status.replace("_", " ")}.`],
+                    ["References", "Reference versions are access-checked when saved."]
+                ];
+                checks.forEach(([title, detail]) => {
+                    const item = node("li");
+                    item.append(node("span", "check", "✓"), node("span", "", `${title}: ${detail}`));
+                    $("draft-checks").append(item);
+                });
+                setNotice("draft-notice", "");
+            }
+
+            function resetDraft() {
+                state.draftId = null;
+                state.draftStatus = "draft";
+                $("draft-list").value = "";
+                $("draft-title").value = "";
+                $("draft-code").value = "";
+                $("draft-editor").textContent = "";
+                $("generation-mode").value = "new";
+                $("draft-tag").value = "public";
+                $("draft-policy").value = "";
+                [...$("references").options].forEach((option) => {
+                    option.selected = false;
+                });
+                $("draft-status").textContent = "Unsaved draft";
+                $("draft-status").className = "status draft";
+                $("submit-draft").disabled = false;
+                $("publish-draft").disabled = true;
+                $("draft-checks").replaceChildren(node("li", "", "Save a draft to check its workflow status."));
+                setNotice("draft-notice", "");
+            }
+
+            async function saveDraft() {
+                const body = draftFormBody();
+                if (body.title.length < 3) throw new Error("Enter a draft title of at least 3 characters.");
+                let draft;
+                if (state.draftId) {
+                    draft = await api(`/drafts/${encodeURIComponent(state.draftId)}`, { method: "PATCH", json: body });
+                } else {
+                    draft = await api("/drafts", { method: "POST", json: body });
+                }
+                renderDraft(draft);
+                await loadDrafts();
+                return draft;
+            }
+
+            async function saveDraftButton() {
+                try {
+                    await saveDraft();
+                    setNotice("draft-notice", "Draft saved.", "success");
+                    showStatus("Draft saved.", "success");
+                } catch (error) {
+                    setNotice("draft-notice", error.message, "error");
+                }
+            }
+
+            async function draftAction(action) {
+                try {
+                    const draft = await saveDraft();
+                    const result = await api(`/drafts/${encodeURIComponent(draft.id)}/actions`, {
+                        method: "POST", json: { action }
+                    });
+                    renderDraft(result);
+                    await loadDrafts();
+                    setNotice("draft-notice", action === "publish" ? "Policy published." : "Draft submitted for review.", "success");
+                    showStatus(action === "publish" ? "Policy published." : "Draft submitted for review.", "success");
+                    await loadPolicies();
+                } catch (error) {
+                    setNotice("draft-notice", error.message, "error");
+                }
+            }
+
+            async function createRemediationDraft(finding) {
+                const policy = state.policies.find((item) => item.id === finding.policy_id);
+                const body = {
+                    title: `Remediation: ${finding.policy_title}`,
+                    code: null,
+                    content: `Finding: ${finding.description}\n\nQuoted clause:\n${finding.quoted_clause}\n\nRecommended remediation:\n${finding.recommended_remediation}\n\nDraft the approved policy change here.`,
+                    generation_mode: "audit_fix",
+                    access_tag: policy?.access_tag || "public",
+                    department: policy?.department || state.user.department,
+                    category: "Governance",
+                    policy_id: finding.policy_id,
+                    reference_version_ids: [finding.version_id]
+                };
+                try {
+                    const draft = await api("/drafts", { method: "POST", json: body });
+                    state.draftId = draft.id;
+                    await loadDrafts();
+                    renderDraft(draft);
+                    navigate("drafting");
+                    showStatus("Remediation draft created from this finding.", "success");
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function checkAlignment() {
+                const references = selectedReferenceIds();
+                if (!references.length) {
+                    setNotice("editor-notice", "Select one or more accessible reference policies first.", "error");
+                    return;
+                }
+                const draftWords = new Set(($("draft-editor").innerText.toLowerCase().match(/[a-z0-9]{4,}/g) || []));
+                let total = 0;
+                try {
+                    for (const versionId of references) {
+                        const policy = state.policies.find((item) => item.version_id === versionId);
+                        if (!policy) continue;
+                        const source = await api(`/policies/${encodeURIComponent(policy.id)}`);
+                        for (const section of source.sections) {
+                            const words = new Set((section.content.toLowerCase().match(/[a-z0-9]{4,}/g) || []));
+                            if (words.size) {
+                                total += [...words].filter((word) => draftWords.has(word)).length / words.size;
+                            }
+                        }
+                    }
+                    setNotice("editor-notice", `Basic word-overlap check complete across selected sources (${total.toFixed(1)} section matches). This is not semantic or legal review.`, "success");
+                } catch (error) {
+                    setNotice("editor-notice", error.message, "error");
+                }
+            }
+
+            async function loadThreads() {
+                const result = await api("/qa/threads");
+                const list = $("thread-list");
+                list.replaceChildren();
+                if (!result.items.length) {
+                    list.append(node("p", "empty-state", "No saved questions yet."));
+                    return;
+                }
+                result.items.forEach((thread) => {
+                    const item = makeButton(thread.title, () => openThread(thread.id), "thread-item");
+                    item.classList.toggle("selected", thread.id === state.qaThreadId);
+                    list.append(item);
+                });
+            }
+
+            async function openThread(id) {
+                try {
+                    const thread = await api(`/qa/threads/${encodeURIComponent(id)}`);
+                    state.qaThreadId = thread.id;
+                    renderThread(thread);
+                    await loadThreads();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            function renderThread(thread) {
+                const messages = $("messages");
+                messages.replaceChildren();
+                thread.messages.forEach((message) => appendMessage(messages, message.role, message.content, message.citations || []));
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            function appendMessage(target, role, content, citations = []) {
+                const bubble = node("div", `message ${role}`);
+                bubble.append(node("p", "", content));
+                if (role === "assistant" && citations.length) {
+                    const links = node("div", "followups");
+                    citations.forEach((citation, index) => {
+                        const button = makeButton(`[${index + 1}] ${citation.policy_code} · ${citation.section_id}`, () => showCitation(citation), "citation-link");
+                        links.append(button);
+                    });
+                    bubble.append(links);
+                }
+                target.append(bubble);
+            }
+
+            function showCitation(citation) {
+                const target = $("citation-detail");
+                target.replaceChildren();
+                const card = node("article", "citation-card");
+                card.append(node("strong", "", `${citation.policy_code} · ${citation.policy_title}`));
+                card.append(node("p", "", citation.content));
+                card.append(node("div", "citation-meta", `Version ${citation.version} · Section ${citation.section_id} · ${accessNames[citation.access_tag] || citation.access_tag}`));
+                target.append(card);
+            }
+
+            async function submitQuestion(event) {
+                event.preventDefault();
+                const input = $("question");
+                const question = input.value.trim();
+                if (question.length < 2) return;
+                const button = $("question-form").querySelector("button");
+                button.disabled = true;
+                try {
+                    const result = await api("/qa/ask", {
+                        method: "POST",
+                        json: {
+                            question,
+                            thread_id: state.qaThreadId,
+                            department: $("qa-department").value || null,
+                            policy_id: $("qa-policy-filter").value || null
+                        }
+                    });
+                    state.qaThreadId = result.thread_id;
+                    input.value = "";
+                    await openThread(result.thread_id);
+                    if (result.citations.length) showCitation(result.citations[0]);
+                } catch (error) {
+                    showStatus(error.message, "error");
+                } finally {
+                    button.disabled = false;
+                    input.focus();
+                }
+            }
+
+            function openUpload() {
+                const dialog = $("upload-dialog");
+                if (dialog.open) return;
+                $("upload-form").reset();
+                $("upload-status").hidden = true;
+                $("upload-status").textContent = "";
+                $("submit-upload-version").hidden = true;
+                $("process-upload").disabled = false;
+                $("process-upload").textContent = "Upload & process";
+                $("policy-file").value = "";
+                $("file-queue").replaceChildren(node("li", "", "No file selected."));
+                const today = new Date();
+                const review = new Date(today);
+                review.setDate(review.getDate() + 365);
+                $("effective-date").value = today.toISOString().slice(0, 10);
+                $("review-date").value = review.toISOString().slice(0, 10);
+                dialog.showModal();
+            }
+
+            async function processUpload() {
+                const form = $("upload-form");
+                if (!form.reportValidity()) return;
+                const submit = $("process-upload");
+                submit.disabled = true;
+                const data = new FormData();
+                data.append("file", $("policy-file").files[0]);
+                const fields = {
+                    title: $("policy-title").value.trim(),
+                    code: $("policy-id").value.trim(),
+                    department: $("policy-department").value,
+                    category: $("policy-category").value,
+                    version: $("policy-version").value.trim(),
+                    release_type: $("release-type").value,
+                    access_tag: document.querySelector('input[name="access-tag"]:checked').value,
+                    effective_date: $("effective-date").value,
+                    review_date: $("review-date").value,
+                    supersedes: $("supersedes").value,
+                    allowed_departments: $("allowed-departments").value,
+                    owner_email: $("policy-owner").value,
+                    approver_emails: $("approvers").value,
+                    regulatory_frameworks: $("regulatory-tags").value
+                };
+                Object.entries(fields).forEach(([key, value]) => data.append(key, value || ""));
+                try {
+                    const result = await api("/policies", { method: "POST", form: data });
+                    $("upload-status").textContent = `${result.policy.code} uploaded as version ${result.policy.version} in draft status (${result.section_count} sections indexed). It remains a draft until published through the review workflow.`;
+                    $("upload-status").classList.remove("error");
+                    $("upload-status").classList.add("success");
+                    $("upload-status").hidden = false;
+                    state.pendingVersionId = result.policy.version_id;
+                    $("submit-upload-version").hidden = false;
+                    submit.textContent = "Uploaded";
+                    submit.disabled = true;
+                    await loadPolicies();
+                    await loadDashboard();
+                } catch (error) {
+                    $("upload-status").textContent = error.message;
+                    $("upload-status").classList.add("error");
+                    $("upload-status").hidden = false;
+                } finally {
+                    submit.disabled = false;
+                }
+            }
+
+            function openAccessChange(policy) {
+                state.accessPolicyId = policy.id;
+                $("access-change-policy").textContent = `${policy.code} · ${policy.title} currently has ${accessNames[policy.access_tag]} access.`;
+                $("access-change-tag").value = policy.access_tag;
+                setNotice("access-change-status", "");
+                $("access-change-dialog").showModal();
+            }
+
+            async function requestAccessChange(event) {
+                event.preventDefault();
+                try {
+                    const result = await api(`/policies/${encodeURIComponent(state.accessPolicyId)}/access-change`, {
+                        method: "POST", json: { requested_tag: $("access-change-tag").value }
+                    });
+                    $("access-change-dialog").close();
+                    showStatus(result.dual_approval_required
+                        ? "Access change requested; policy owner and a different Governance Admin must approve."
+                        : "Policy access restrictions updated.", "success");
+                    if ($("access-dialog").open) await loadAccessRequests();
+                    await loadPolicies();
+                } catch (error) {
+                    setNotice("access-change-status", error.message, "error");
+                }
+            }
+
+            async function loadPolicyApprovals() {
+                const result = await api("/policy-versions/pending");
+                const target = $("policy-approval-list");
+                target.replaceChildren();
+                if (!result.items.length) {
+                    target.append(node("p", "empty-state", "No policy versions need review."));
+                    return;
+                }
+                result.items.forEach((item) => {
+                    const row = node("div", "request-item");
+                    const details = node("span");
+                    details.append(node("strong", "", `${item.policy_code} · v${item.version}`));
+                    details.append(document.createTextNode(` · ${item.policy_title} · ${item.status.replace("_", " ")}`));
+                    row.append(details);
+                    row.append(node("span", "", `${item.approver_count - item.pending_approvals}/${item.approver_count} approvals`));
+                    if (item.can_submit) {
+                        row.append(makeButton("Submit for review", () => updatePolicyVersion(item.version_id, "submit")));
+                    }
+                    if (item.can_approve) {
+                        row.append(makeButton("Approve", () => approvePolicyVersion(item.version_id)));
+                    }
+                    if (item.can_publish) {
+                        row.append(makeButton("Publish", () => updatePolicyVersion(item.version_id, "publish"), "button button-small button-primary"));
+                    }
+                    target.append(row);
+                });
+            }
+
+            async function updatePolicyVersion(versionId, action) {
+                try {
+                    await api(`/policy-versions/${encodeURIComponent(versionId)}/actions`, {
+                        method: "POST", json: { action }
+                    });
+                    await loadPolicyApprovals();
+                    await loadPolicies();
+                    await loadDashboard();
+                    showStatus(action === "publish" ? "Policy version published." : "Policy version submitted for review.", "success");
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function approvePolicyVersion(versionId) {
+                try {
+                    await api(`/policy-versions/${encodeURIComponent(versionId)}/approve`, { method: "POST", json: {} });
+                    await loadPolicyApprovals();
+                    showStatus("Policy version approved.", "success");
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function loadUsers() {
+                const result = await api("/users");
+                const target = $("user-rows");
+                target.replaceChildren();
+                result.items.forEach((user) => {
+                    const row = node("tr");
+                    row.append(node("td", "", user.full_name));
+                    row.append(node("td", "", roleNames[user.role] || user.role));
+                    row.append(node("td", "", user.department));
+                    row.append(node("td", "", user.is_active ? "Active" : "Inactive"));
+                    const action = node("td");
+                    action.append(makeButton(user.is_active ? "Deactivate" : "Reactivate", () => setUserActive(user), "table-action"));
+                    row.append(action);
+                    target.append(row);
+                });
+                if (!result.items.length) setEmpty(target, "No users found.", 5);
+            }
+
+            async function setUserActive(user) {
+                try {
+                    await api(`/users/${encodeURIComponent(user.id)}/active?active=${!user.is_active}`, { method: "PATCH" });
+                    await loadUsers();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function loadAccessRequests() {
+                const result = await api("/access-requests");
+                const target = $("access-request-list");
+                target.replaceChildren();
+                if (!result.items.length) {
+                    target.append(node("p", "empty-state", "No pending access approvals."));
+                    return;
+                }
+                result.items.forEach((request) => {
+                    const row = node("div", "request-item");
+                    const detail = node("span");
+                    detail.append(node("strong", "", request.policy_code));
+                    detail.append(document.createTextNode(` → ${accessNames[request.requested_tag]} · requested by ${request.requested_by}`));
+                    row.append(detail);
+                    row.append(node("span", "", `Owner: ${request.owner_approved ? "approved" : "pending"} · Admin: ${request.admin_approved ? "approved" : "pending"}`));
+                    if (request.can_approve_owner && !request.owner_approved) {
+                        row.append(makeButton("Owner approval", () => approveAccess(request.id, "owner")));
+                    }
+                    if (request.can_approve_admin && !request.admin_approved) {
+                        row.append(makeButton("Admin approval", () => approveAccess(request.id, "admin")));
+                    }
+                    target.append(row);
+                });
+            }
+
+            async function approveAccess(id, approvalType) {
+                try {
+                    await api(`/access-requests/${encodeURIComponent(id)}/approve`, {
+                        method: "POST", urlencoded: { approval_type: approvalType }
+                    });
+                    await loadAccessRequests();
+                    await loadPolicies();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            }
+
+            async function loadAuditLog() {
+                const result = await api("/audit-events?limit=100");
+                const list = $("audit-log-list");
+                list.replaceChildren();
+                if (!result.items.length) {
+                    list.append(node("p", "empty-state", "No audit events recorded."));
+                    return;
+                }
+                result.items.forEach((event) => {
+                    const row = node("div", "request-item");
+                    row.append(node("strong", "", event.action));
+                    row.append(node("span", "", `${event.actor} · ${event.resource_type} · ${formatTime(event.created_at)}`));
+                    if (event.details && Object.keys(event.details).length) {
+                        const details = node("details");
+                        details.append(node("summary", "", "Details"));
+                        details.append(node("pre", "", JSON.stringify(event.details, null, 2)));
+                        row.append(details);
+                    }
+                    list.append(row);
+                });
+            }
+
+            async function globalSearch(query) {
+                const box = $("search-results");
+                const term = query.trim();
+                if (term.length < 2) {
+                    box.hidden = true;
+                    box.replaceChildren();
+                    return;
+                }
+                try {
+                    const result = await api(`/search?q=${encodeURIComponent(term)}`);
+                    box.replaceChildren();
+                    if (!result.items.length) {
+                        box.append(node("div", "search-result", "No matching policies in your access scope."));
+                    } else {
+                        result.items.forEach((policy) => {
+                            const button = node("button", "search-result");
+                            button.type = "button";
+                            button.append(node("span", "", `${policy.code} · ${policy.title}`));
+                            button.append(node("small", "", `${policy.department} · ${policy.matched_section || "Policy metadata"}`));
+                            button.addEventListener("click", () => {
+                                $("repository-search").value = policy.code;
+                                $("global-search").value = "";
+                                box.hidden = true;
+                                navigate("repository");
+                            });
+                            box.append(button);
+                        });
+                    }
+                    box.hidden = false;
+                } catch (error) {
+                    box.hidden = true;
+                    showStatus(error.message, "error");
+                }
+            }
+
+            $("login-form").addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const status = $("login-status");
+                status.textContent = "";
+                try {
+                    const result = await api("/auth/login", {
+                        method: "POST",
+                        json: { email: $("login-email").value, password: $("login-password").value }
+                    });
+                    state.csrf = result.csrf_token;
+                    setUser(result.user);
+                    await loadPolicies();
+                    await loadDashboard();
+                    showStatus(`Welcome, ${result.user.full_name}.`, "success");
+                } catch (error) {
+                    status.textContent = error.message;
+                }
+            });
+
+            $("current-user").addEventListener("click", async () => {
+                try {
+                    await api("/auth/logout", { method: "POST", json: {} });
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+                signedOut("You have been signed out.");
+            });
+            $("notification-button").addEventListener("click", () => navigate("drift"));
+            $("run-audit").addEventListener("click", runAudit);
+            $("save-draft").addEventListener("click", saveDraftButton);
+            $("submit-draft").addEventListener("click", () => draftAction("submit"));
+            $("publish-draft").addEventListener("click", () => draftAction("publish"));
+            $("draft-list").addEventListener("change", async () => {
+                if (!$("draft-list").value) {
+                    resetDraft();
+                    return;
+                }
+                try {
+                    const result = await api("/drafts");
+                    const draft = result.items.find((item) => item.id === $("draft-list").value);
+                    if (draft) renderDraft(draft);
+                } catch (error) {
+                    setNotice("draft-notice", error.message, "error");
+                }
+            });
+            $("policy-file").addEventListener("change", () => {
+                const list = $("file-queue");
+                list.replaceChildren();
+                const file = $("policy-file").files[0];
+                list.append(node("li", "file-queue-item", file ? `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB` : "No file selected."));
+            });
+            $("process-upload").addEventListener("click", processUpload);
+            $("submit-upload-version").addEventListener("click", async () => {
+                if (!state.pendingVersionId) return;
+                try {
+                    await api(`/policy-versions/${encodeURIComponent(state.pendingVersionId)}/actions`, {
+                        method: "POST", json: { action: "submit" }
+                    });
+                    $("upload-status").textContent = "Version submitted. Assigned approvers can review it in Policy Approvals.";
+                    $("submit-upload-version").hidden = true;
+                    $("policy-approvals-dialog").showModal();
+                    await loadPolicyApprovals();
+                } catch (error) {
+                    $("upload-status").textContent = error.message;
+                    $("upload-status").classList.add("error");
+                    $("upload-status").hidden = false;
+                }
+            });
+            $("access-change-form").addEventListener("submit", requestAccessChange);
+            $("create-user-form").addEventListener("submit", async (event) => {
+                event.preventDefault();
+                setNotice("user-form-status", "");
+                try {
+                    await api("/users", {
+                        method: "POST",
+                        json: {
+                            full_name: $("new-user-name").value.trim(),
+                            email: $("new-user-email").value.trim(),
+                            password: $("new-user-password").value,
+                            role: $("new-user-role").value,
+                            department: $("new-user-department").value
+                        }
+                    });
+                    event.target.reset();
+                    setNotice("user-form-status", "Workspace user created.", "success");
+                    await loadUsers();
+                } catch (error) {
+                    setNotice("user-form-status", error.message, "error");
+                }
+            });
+            $("question-form").addEventListener("submit", submitQuestion);
+            $("new-question").addEventListener("click", () => {
+                state.qaThreadId = null;
+                $("messages").replaceChildren(node("p", "empty-state", "Ask a question to search authorized policy sections."));
+                $("citation-detail").replaceChildren(node("p", "empty-state", "Select a numbered citation in an answer to inspect its authorized source."));
+                $("question").focus();
+                loadThreads().catch((error) => showStatus(error.message, "error"));
+            });
+            $("filter-finding-severity").addEventListener("change", renderFindings);
+            $("audit-scope").addEventListener("change", () => {
+                $("audit-department").hidden = $("audit-scope").value !== "department";
+                $("audit-policy").hidden = $("audit-scope").value !== "single";
+            });
+            ["repository-search", "filter-access-tag", "filter-status", "filter-department", "filter-drift", "filter-audit"].forEach((id) => {
+                $(id).addEventListener("input", () => {
+                    clearTimeout(state.searchTimer);
+                    state.searchTimer = setTimeout(() => loadPolicies().catch((error) => showStatus(error.message, "error")), 220);
+                });
+                $(id).addEventListener("change", () => loadPolicies().catch((error) => showStatus(error.message, "error")));
+            });
+            $("baseline").addEventListener("change", () => compareSelectedVersions().catch((error) => showStatus(error.message, "error")));
+            $("target").addEventListener("change", () => compareSelectedVersions().catch((error) => showStatus(error.message, "error")));
+            document.querySelectorAll("[data-drift-action]").forEach((button) => {
+                button.addEventListener("click", () => resolveDrift(button.dataset.driftAction));
+            });
+            document.querySelectorAll("[data-editor-action]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const editor = $("draft-editor");
+                    if (button.dataset.editorAction === "tighten") {
+                        editor.textContent = editor.innerText.split("\n").map((line) => line.trim().replace(/\s{2,}/g, " ")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+                        setNotice("editor-notice", "Whitespace and repeated blank lines normalized. This does not change policy meaning.", "success");
+                    } else if (button.dataset.editorAction === "exceptions") {
+                        editor.append(document.createTextNode(`${editor.innerText.trim() ? "\n\n" : ""}Exceptions:\n[Describe approved exceptions and the authority approving them.]`));
+                        setNotice("editor-notice", "An exceptions section template was added; complete it before submitting.", "success");
+                    } else {
+                        checkAlignment();
+                    }
+                });
+            });
+            document.querySelectorAll("[data-go]").forEach((button) => {
+                button.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    navigate(button.dataset.go);
+                });
+            });
+            tabs.forEach((tab) => {
+                tab.addEventListener("click", () => activateTab(tab));
+                tab.addEventListener("keydown", (event) => {
+                    const current = visibleTabs();
+                    const index = current.indexOf(tab);
+                    let next;
+                    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % current.length;
+                    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + current.length) % current.length;
+                    else if (event.key === "Home") next = 0;
+                    else if (event.key === "End") next = current.length - 1;
+                    if (next !== undefined) {
+                        event.preventDefault();
+                        activateTab(current[next], true);
+                    }
+                });
+            });
+            $("open-upload").addEventListener("click", openUpload);
+            document.querySelectorAll("[data-open-upload]").forEach((button) => button.addEventListener("click", openUpload));
+            $("open-access").addEventListener("click", async () => {
+                $("access-dialog").showModal();
+                try {
+                    await Promise.all([loadUsers(), loadAccessRequests()]);
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            });
+            $("open-audit-log").addEventListener("click", async () => {
+                $("auditlog-dialog").showModal();
+                try {
+                    await loadAuditLog();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            });
+            $("open-policy-approvals").addEventListener("click", async () => {
+                $("policy-approvals-dialog").showModal();
+                try {
+                    await loadPolicyApprovals();
+                } catch (error) {
+                    showStatus(error.message, "error");
+                }
+            });
+            document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+                button.addEventListener("click", () => $(button.dataset.closeDialog).close());
+            });
+            document.querySelectorAll('input[name="access-tag"]').forEach((input) => {
+                input.addEventListener("change", () => {
+                    const descriptions = {
+                        public: "Visible to everyone in the organization and eligible for policy search and Q&A citations.",
+                        private: "Visible to permitted departments and explicitly shared users; eligible for scoped Q&A.",
+                        confidential: "Visible only to assigned owners, approvers, and authorized auditors.",
+                        admin: "Restricted to governance administrators; not shown in standard policy search."
+                    };
+                    $("permission-preview").textContent = descriptions[input.value];
+                });
+            });
+            $("global-search").addEventListener("input", (event) => {
+                clearTimeout(state.searchTimer);
+                state.searchTimer = setTimeout(() => globalSearch(event.target.value), 220);
+            });
+            $("global-search").addEventListener("keydown", (event) => {
+                if (event.key === "Escape") $("search-results").hidden = true;
+            });
+            document.addEventListener("click", (event) => {
+                if (!event.target.closest(".global-search")) $("search-results").hidden = true;
+            });
+            document.addEventListener("keydown", (event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+                    event.preventDefault();
+                    $("global-search").focus();
+                }
+            });
+            $("upload-dialog").addEventListener("click", (event) => {
+                if (event.target === $("upload-dialog")) $("upload-dialog").close();
+            });
+
+            (async () => {
+                try {
+                    const session = await api("/auth/session");
+                    state.csrf = session.csrf_token;
+                    setUser(session.user);
+                    await loadPolicies();
+                    await loadDashboard();
+                } catch (error) {
+                    if (error.message && !error.message.includes("Sign in is required") && !error.message.includes("Session expired")) {
+                        $("login-status").textContent = error.message;
+                    }
+                    signedOut($("login-status").textContent);
+                }
+            })();
+        })();
+    </script>
+</body>
+</html>
