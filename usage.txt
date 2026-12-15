@@ -1,0 +1,53 @@
+
+=== POLIS.AI FUNCTIONALITY OPTIONS ===
+
+1. WEB INTERFACE (FastAPI + Browser)
+   python main.py
+   Visit: http://localhost:8001
+   Upload PDFs/DOCX/TXT via web UI
+
+2. PROGRAMMATIC USAGE (No browser needed)
+   from src.ingestion.ingestion_loader import DocumentLoader
+   from src.ingestion.legal_splitter import LegalClauseSplitter
+   from src.retrieval.vector_storage import VectorStoreManager
+   from src.workflows.workflow_graph import create_workflow
+
+Example - Process a document programmatically:
+
+``python
+import asyncio
+from pathlib import Path
+
+async def main():
+    # Load document
+    with open('samples/sample_nda.txt', 'rb') as f:
+        content = f.read()
+    text = DocumentLoader.load(content, 'sample_nda.txt')
+    print(f'Loaded: {len(text)} chars')
+
+    # Split into clauses
+    splitter = LegalClauseSplitter()
+    docs = splitter.create_documents([text])
+    print(f'Clauses: {len(docs)}')
+    for d in docs[:2]:
+        print(f'  {d.metadata["clause_id"]}: {d.page_content[:80]}...')
+
+    # Vector store
+    vs = VectorStoreManager()
+    ids = vs.add_documents(docs, clear_existing=True)
+    print(f'Vector IDs: {len(ids)}')
+
+    # RAG workflow
+    workflow = create_workflow()
+    state = {'query': 'What are the key clauses?', 'documents': [], 
+             'risk_analysis': [], 'final_answer': '', 'overall_report': {}}
+    result = await workflow.ainvoke(state)
+    print(f'Answer: {result["final_answer"][:100]}...')
+`` 
+
+3. API ENDPOINTS (via curl/http)
+   POST http://localhost:8001/api/ingest - upload document
+   POST http://localhost:8001/api/analyze - run analysis
+   GET http://localhost:8001/api/health - health check
+
+=== CHOOSE YOUR MODE ===

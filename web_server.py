@@ -126,4 +126,4 @@ if __name__ == "__main__":
 
     print("🏛  AI Legal Document Analyzer")
     print("   Server starting at http://localhost:8001")
-    uvicorn.run(app, host="0.0.0.0", port=8001, reload=False)
+    uvicorn.run(app, host="0.0.0.0", port=8090, reload=False)
