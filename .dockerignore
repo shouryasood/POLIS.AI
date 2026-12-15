@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.venv
+venv
+data
+**/data/
+**/__pycache__/
+**/*.py[cod]
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+chroma_db
+tests

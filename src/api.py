@@ -109,6 +109,7 @@ class DraftCreateBody(BaseModel):
     title: str = Field(min_length=3, max_length=200)
     code: Optional[str] = Field(default=None, max_length=32)
     content: str = Field(default="", max_length=200_000)
+    drafting_notes: str = Field(default="", max_length=4_000)
     generation_mode: str = "new"
     access_tag: str = "public"
     department: Optional[str] = None
@@ -121,6 +122,7 @@ class DraftUpdateBody(BaseModel):
     title: Optional[str] = Field(default=None, min_length=3, max_length=200)
     code: Optional[str] = Field(default=None, max_length=32)
     content: Optional[str] = Field(default=None, max_length=200_000)
+    drafting_notes: Optional[str] = Field(default=None, max_length=4_000)
     generation_mode: Optional[str] = None
     access_tag: Optional[str] = None
     department: Optional[str] = None
@@ -1076,6 +1078,8 @@ def upload_policy(
     approver_list = sorted(
         {item.strip().lower() for item in approver_emails.split(",") if item.strip()}
     )
+    if not approver_list:
+        raise HTTPException(status_code=422, detail="Assign at least one approver before uploading.")
     for email in approver_list:
         approver = db.scalar(
             select(User).where(
@@ -1125,6 +1129,8 @@ def upload_policy(
         {"policy_code": policy.code, "access_tag": access_tag, "sha256": version_record.sha256_hash},
     )
     try:
+        db.flush()
+        policy_payload = _policy_payload(db, policy, version_record, user)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -1137,7 +1143,7 @@ def upload_policy(
         raise HTTPException(status_code=500, detail="Policy upload could not be saved.")
     return {
         "status": "created",
-        "policy": _policy_payload(db, policy, version_record, user),
+        "policy": policy_payload,
         "section_count": len(split_docs),
     }
 
@@ -1335,7 +1341,8 @@ def list_access_requests(user: User = Depends(current_user), db: Session = Depen
                 "requested_by": _user_name(db, row.requested_by),
                 "owner_approved": row.owner_approved_by is not None,
                 "admin_approved": row.admin_approved_by is not None,
-                "can_approve_owner": db.get(Policy, row.policy_id).owner_id == user.id,
+                "can_approve_owner": db.get(Policy, row.policy_id).owner_id == user.id
+                and row.admin_approved_by != user.id,
                 "can_approve_admin": user.role == ROLE_ADMIN and row.owner_approved_by != user.id,
             }
             for row in rows
@@ -1611,6 +1618,7 @@ def _draft_payload(draft: Draft) -> dict:
         "title": draft.title,
         "code": draft.code,
         "content": draft.content,
+        "drafting_notes": draft.drafting_notes,
         "generation_mode": draft.generation_mode,
         "access_tag": draft.access_tag,
         "department": draft.department,
@@ -1661,6 +1669,7 @@ def create_draft(
         title=body.title.strip(),
         code=_validate_code(body.code) if body.code else None,
         content=body.content,
+        drafting_notes=body.drafting_notes,
         generation_mode=body.generation_mode,
         access_tag=body.access_tag,
         department=department,
@@ -1695,6 +1704,8 @@ def update_draft(
         draft.code = _validate_code(body.code) if body.code else None
     if body.content is not None:
         draft.content = body.content
+    if body.drafting_notes is not None:
+        draft.drafting_notes = body.drafting_notes
     if body.generation_mode is not None:
         if body.generation_mode not in {"new", "update", "audit_fix"}:
             raise HTTPException(status_code=422, detail="Draft generation mode is invalid.")

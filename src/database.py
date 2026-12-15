@@ -20,6 +20,8 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     create_engine,
+    inspect,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -65,8 +67,6 @@ def initialize_database() -> None:
     if os.getenv("POLIS_ENV", "development").lower() == "production":
         if not database_url.startswith("postgresql+psycopg://"):
             raise RuntimeError("Production requires POLIS_DATABASE_URL with PostgreSQL.")
-        from sqlalchemy import inspect
-
         required_tables = set(Base.metadata.tables)
         present_tables = set(inspect(engine).get_table_names())
         missing_tables = required_tables - present_tables
@@ -74,8 +74,42 @@ def initialize_database() -> None:
             raise RuntimeError(
                 "Database migrations are missing. Run `alembic upgrade head` before starting POLIS.AI."
             )
+        approver_columns = {
+            column["name"]
+            for column in inspect(engine).get_columns("policy_version_approvers")
+        }
+        draft_columns = {
+            column["name"] for column in inspect(engine).get_columns("drafts")
+        }
+        if "approved_at" not in approver_columns or "drafting_notes" not in draft_columns:
+            raise RuntimeError(
+                "Database migrations are outdated. Run `alembic upgrade head` before starting POLIS.AI."
+            )
         return
     Base.metadata.create_all(bind=engine)
+    if engine.dialect.name == "sqlite":
+        approver_columns = {
+            column["name"]
+            for column in inspect(engine).get_columns("policy_version_approvers")
+        }
+        draft_columns = {
+            column["name"] for column in inspect(engine).get_columns("drafts")
+        }
+        with engine.begin() as connection:
+            if "approved_at" not in approver_columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE policy_version_approvers "
+                        "ADD COLUMN approved_at DATETIME"
+                    )
+                )
+            if "drafting_notes" not in draft_columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE drafts ADD COLUMN drafting_notes "
+                        "TEXT NOT NULL DEFAULT ''"
+                    )
+                )
 
 
 class Base(DeclarativeBase):
@@ -276,6 +310,7 @@ class Draft(Base):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     code: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     content: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    drafting_notes: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
     generation_mode: Mapped[str] = mapped_column(String(24), nullable=False, default="new")
     access_tag: Mapped[str] = mapped_column(String(24), nullable=False, default="public")
     department: Mapped[str] = mapped_column(String(64), nullable=False, default="Company-Wide")

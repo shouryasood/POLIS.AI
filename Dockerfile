@@ -2,14 +2,20 @@ FROM python:3.11-slim
 
 WORKDIR /code
 
-# Copy requirements first to leverage Docker caching
 COPY ./requirements.txt /code/requirements.txt
-
-# Install dependencies
 RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
-
-# Copy the rest of the application files
 COPY . .
 
-# Hugging Face Spaces strictly requires traffic on port 7860
+RUN groupadd --system --gid 10001 polis \
+    && useradd --system --uid 10001 --gid polis --create-home polis \
+    && mkdir -p /data/uploads \
+    && chown -R polis:polis /data
+
+ENV POLIS_DATA_DIR=/data \
+    POLIS_UPLOAD_DIR=/data/uploads \
+    PYTHONDONTWRITEBYTECODE=1
+
+USER polis
+EXPOSE 7860
+
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]

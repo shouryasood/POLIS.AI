@@ -559,8 +559,8 @@
                 <section class="tab-panel" id="panel-drafting" role="tabpanel" aria-labelledby="tab-drafting" tabindex="0" data-panel="drafting" hidden>
                     <div class="page-heading"><div><p class="eyebrow">Governance / Authoring</p><h1>Drafting studio</h1><p class="page-description">Create policy drafts with reference grounding and server-checked publishing permissions.</p></div><span class="status draft" id="draft-status">Unsaved draft</span></div>
                     <div class="studio-grid">
-                        <section class="card studio-panel"><h2>Draft settings</h2><div class="field"><label for="draft-list">LOAD SAVED DRAFT</label><select id="draft-list"><option value="">New draft</option></select></div><div class="field"><label for="draft-title">POLICY TITLE</label><input id="draft-title" type="text" placeholder="Policy title"></div><div class="field"><label for="draft-code">POLICY ID (NEW POLICIES)</label><input id="draft-code" type="text" placeholder="POL-SEC-015"></div><div class="field"><label for="generation-mode">GENERATION MODE</label><select id="generation-mode"><option value="new">New policy</option><option value="update">Update existing policy</option><option value="audit_fix">Audit fix</option></select></div><div class="field"><label for="draft-policy">POLICY TO UPDATE</label><select id="draft-policy"><option value="">New policy draft</option></select></div><div class="field"><label for="draft-tag">ACCESS TAG</label><select id="draft-tag"><option value="public">Public</option><option value="private">Private</option><option value="confidential">Confidential</option><option value="admin">Admin</option></select></div><div class="field"><label for="references">REFERENCE POLICIES</label><select id="references" multiple size="4" aria-describedby="reference-help"></select><small id="reference-help">Only policies you can access are listed.</small></div><div class="field"><label for="prompt">DRAFTING NOTES</label><textarea id="prompt" placeholder="Describe the policy change or audit remediation."></textarea></div></section>
-                        <section class="card studio-panel"><h2>Policy editor</h2><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button class="button button-small" type="button" data-editor-action="tighten">Tighten language</button><button class="button button-small" type="button" data-editor-action="exceptions">Add exceptions</button><button class="button button-small" type="button" data-editor-action="alignment">Check alignment</button></div><div class="editor" id="draft-editor" contenteditable="true" role="textbox" aria-label="Policy draft editor" aria-multiline="true"></div><p class="inline-notice" id="editor-notice" aria-live="polite">AI generation is disabled in this local preview; write and save your draft here.</p></section>
+                        <section class="card studio-panel"><h2>Draft settings</h2><div class="field"><label for="draft-list">LOAD SAVED DRAFT</label><select id="draft-list"><option value="">New draft</option></select></div><div class="field"><label for="draft-title">POLICY TITLE</label><input id="draft-title" type="text" placeholder="Policy title"></div><div class="field"><label for="draft-code">POLICY ID (NEW POLICIES)</label><input id="draft-code" type="text" placeholder="POL-SEC-015"></div><div class="field"><label for="generation-mode">GENERATION MODE</label><select id="generation-mode"><option value="new">New policy</option><option value="update">Update existing policy</option><option value="audit_fix">Audit fix</option></select></div><div class="field"><label for="draft-policy">POLICY TO UPDATE</label><select id="draft-policy"><option value="">New policy draft</option></select></div><div class="field"><label for="draft-tag">ACCESS TAG</label><select id="draft-tag"><option value="public">Public</option><option value="private">Private</option><option value="confidential">Confidential</option><option value="admin">Admin</option></select></div><div class="field"><label for="references">REFERENCE POLICIES</label><select id="references" multiple size="4" aria-describedby="reference-help"></select><small id="reference-help">Only policies you can access are listed.</small></div><div class="field"><label for="prompt">AUTHORING NOTES (SAVED WITH DRAFT)</label><textarea id="prompt" maxlength="4000" placeholder="Record context for reviewers; notes are not sent to an AI service."></textarea></div></section>
+                        <section class="card studio-panel"><h2>Policy editor</h2><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"><button class="button button-small" type="button" data-editor-action="tighten">Tighten language</button><button class="button button-small" type="button" data-editor-action="exceptions">Add exceptions</button><button class="button button-small" type="button" data-editor-action="alignment">Check alignment</button></div><div class="editor" id="draft-editor" contenteditable="true" role="textbox" aria-label="Policy draft editor" aria-multiline="true"></div><p class="inline-notice" id="editor-notice" aria-live="polite">Automated generation is not configured; write and save your draft here.</p></section>
                         <aside class="card studio-panel"><h2>Live checks</h2><ul class="checklist" id="draft-checks"><li><span class="pending">!</span><span>Save a draft to check its workflow status.</span></li></ul><p class="eyebrow">WORKFLOW</p><div class="studio-actions"><button class="button" id="save-draft" type="button">Save draft</button><button class="button" id="submit-draft" type="button">Submit for review</button><button class="button button-primary" id="publish-draft" type="button">Approve &amp; publish</button></div><p id="draft-notice" class="inline-notice" role="status" aria-live="polite"></p></aside>
                     </div>
                 </section>
@@ -595,7 +595,7 @@
                     <div class="field"><label for="policy-id">POLICY ID</label><input id="policy-id" type="text" placeholder="e.g. POL-SEC-014" required maxlength="32"></div>
                     <div class="field"><label for="policy-department">DEPARTMENT</label><select id="policy-department"><option>Security</option><option>Legal</option><option>HR</option><option>Engineering</option><option>Finance</option><option>Operations</option><option>Company-Wide</option></select></div>
                     <div class="field"><label for="policy-category">CATEGORY</label><select id="policy-category"><option>Security</option><option>Privacy</option><option>HR</option><option>Governance</option><option>Compliance</option><option>Operations</option></select></div>
-                    <div class="field"><label for="policy-version">VERSION NUMBER</label><input id="policy-version" type="text" placeholder="1.0.0" required pattern="[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-[a-zA-Z0-9.-]+)?"></div>
+                    <div class="field"><label for="policy-version">VERSION NUMBER</label><input id="policy-version" type="text" placeholder="1.0.0" required pattern="[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}"></div>
                     <div class="field"><label for="release-type">RELEASE TYPE</label><select id="release-type"><option value="major">Major</option><option value="minor">Minor</option><option value="hotfix">Hotfix</option></select></div>
                 </div>
                 <p class="step-heading">STEP 2 · ACCESS &amp; LINEAGE</p>
@@ -610,7 +610,7 @@
                     <div class="field"><label for="supersedes">SUPERSEDES POLICY</label><select id="supersedes"><option value="">No predecessor</option></select></div>
                     <div class="field"><label for="allowed-departments">ALLOWED DEPARTMENTS (PRIVATE)</label><input id="allowed-departments" type="text" placeholder="Security, Legal"></div>
                     <div class="field"><label for="policy-owner">OWNER EMAIL</label><input id="policy-owner" type="email" placeholder="Defaults to you"></div>
-                    <div class="field"><label for="approvers">APPROVER EMAILS</label><input id="approvers" type="text" placeholder="legal@example.com, owner@example.com"></div>
+                    <div class="field"><label for="approvers">APPROVER EMAILS</label><input id="approvers" type="text" placeholder="legal@example.com, owner@example.com" required></div>
                     <div class="field"><label for="regulatory-tags">REGULATORY TAGS</label><input id="regulatory-tags" type="text" placeholder="SOC 2, ISO 27001, GDPR"></div>
                     <div class="field"><label for="effective-date">EFFECTIVE DATE</label><input id="effective-date" type="date" required></div>
                     <div class="field"><label for="review-date">REVIEW DATE</label><input id="review-date" type="date" required></div>
@@ -794,9 +794,10 @@
                 });
                 $("run-audit").hidden = !["admin", "auditor"].includes(user.role);
                 $("draft-tag").querySelector('option[value="admin"]').hidden = user.role !== "admin";
+                document.querySelector('input[name="access-tag"][value="admin"]').closest(".access-option").hidden = user.role !== "admin";
+                $("policy-department").disabled = user.role === "manager";
                 if (user.role === "manager") {
                     $("policy-department").value = user.department;
-                    $("policy-department").disabled = true;
                     $("new-user-department").value = user.department;
                 }
                 if (user.role === "employee") {
@@ -1312,6 +1313,7 @@
                     title: $("draft-title").value.trim(),
                     code: $("draft-code").value.trim() || null,
                     content: $("draft-editor").innerText.trim(),
+                    drafting_notes: $("prompt").value.trim(),
                     generation_mode: $("generation-mode").value,
                     access_tag: $("draft-tag").value,
                     department: $("draft-policy").value
@@ -1328,6 +1330,7 @@
                 state.draftStatus = draft.status;
                 $("draft-title").value = draft.title;
                 $("draft-code").value = draft.code || "";
+                $("prompt").value = draft.drafting_notes || "";
                 $("draft-editor").textContent = draft.content || "";
                 $("generation-mode").value = draft.generation_mode;
                 $("draft-tag").value = draft.access_tag;
@@ -1361,6 +1364,7 @@
                 $("draft-list").value = "";
                 $("draft-title").value = "";
                 $("draft-code").value = "";
+                $("prompt").value = "";
                 $("draft-editor").textContent = "";
                 $("generation-mode").value = "new";
                 $("draft-tag").value = "public";
@@ -1569,6 +1573,7 @@
                 review.setDate(review.getDate() + 365);
                 $("effective-date").value = today.toISOString().slice(0, 10);
                 $("review-date").value = review.toISOString().slice(0, 10);
+                if (state.user.role === "manager") $("policy-department").value = state.user.department;
                 dialog.showModal();
             }
 
@@ -1596,6 +1601,7 @@
                     regulatory_frameworks: $("regulatory-tags").value
                 };
                 Object.entries(fields).forEach(([key, value]) => data.append(key, value || ""));
+                let uploaded = false;
                 try {
                     const result = await api("/policies", { method: "POST", form: data });
                     $("upload-status").textContent = `${result.policy.code} uploaded as version ${result.policy.version} in draft status (${result.section_count} sections indexed). It remains a draft until published through the review workflow.`;
@@ -1605,7 +1611,7 @@
                     state.pendingVersionId = result.policy.version_id;
                     $("submit-upload-version").hidden = false;
                     submit.textContent = "Uploaded";
-                    submit.disabled = true;
+                    uploaded = true;
                     await loadPolicies();
                     await loadDashboard();
                 } catch (error) {
@@ -1613,7 +1619,7 @@
                     $("upload-status").classList.add("error");
                     $("upload-status").hidden = false;
                 } finally {
-                    submit.disabled = false;
+                    submit.disabled = uploaded;
                 }
             }
 
@@ -1621,6 +1627,10 @@
                 state.accessPolicyId = policy.id;
                 $("access-change-policy").textContent = `${policy.code} · ${policy.title} currently has ${accessNames[policy.access_tag]} access.`;
                 $("access-change-tag").value = policy.access_tag;
+                const levels = { public: 0, private: 1, confidential: 2, admin: 3 };
+                [...$("access-change-tag").options].forEach((option) => {
+                    option.disabled = state.user.role !== "admin" && levels[option.value] > levels[policy.access_tag];
+                });
                 setNotice("access-change-status", "");
                 $("access-change-dialog").showModal();
             }
@@ -1686,7 +1696,7 @@
 
             async function approvePolicyVersion(versionId) {
                 try {
-                    await api(`/policy-versions/${encodeURIComponent(versionId)}/approve`, { method: "POST", json: {} });
+                    await api(`/policy-versions/${encodeURIComponent(versionId)}/approve`, { method: "POST" });
                     await loadPolicyApprovals();
                     showStatus("Policy version approved.", "success");
                 } catch (error) {
@@ -1875,6 +1885,7 @@
                     });
                     $("upload-status").textContent = "Version submitted. Assigned approvers can review it in Policy Approvals.";
                     $("submit-upload-version").hidden = true;
+                    $("upload-dialog").close();
                     $("policy-approvals-dialog").showModal();
                     await loadPolicyApprovals();
                 } catch (error) {
